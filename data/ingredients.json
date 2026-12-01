@@ -1,0 +1,2761 @@
+{
+  "meta": {
+    "count": 195,
+    "priceNote": "placeholder RMB"
+  },
+  "ingredients": [
+    {
+      "id": "tofu-firm",
+      "name": {
+        "en": "Firm tofu",
+        "zh-Hans": "老豆腐",
+        "zh-Hant": "老豆腐"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.7,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "tofu",
+      "aliases": [
+        "板豆腐"
+      ]
+    },
+    {
+      "id": "tofu-soft",
+      "name": {
+        "en": "Soft tofu",
+        "zh-Hans": "嫩豆腐",
+        "zh-Hant": "嫩豆腐"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "tofu",
+      "aliases": [
+        "软豆腐",
+        "軟豆腐",
+        "Silken tofu"
+      ]
+    },
+    {
+      "id": "pork",
+      "name": {
+        "en": "Pork shoulder",
+        "zh-Hans": "猪肩肉",
+        "zh-Hant": "豬肩肉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "pork",
+      "aliases": [
+        "带骨猪肩肉",
+        "帶骨豬肩肉"
+      ]
+    },
+    {
+      "id": "doubanjiang",
+      "name": {
+        "en": "Doubanjiang",
+        "zh-Hans": "豆瓣酱",
+        "zh-Hant": "豆瓣醬"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "doubanjiang"
+    },
+    {
+      "id": "douchi",
+      "name": {
+        "en": "Fermented black beans",
+        "zh-Hans": "豆豉",
+        "zh-Hant": "豆豉"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "douchi"
+    },
+    {
+      "id": "sichuanpepper",
+      "name": {
+        "en": "Sichuan peppercorns",
+        "zh-Hans": "花椒",
+        "zh-Hant": "花椒"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sichuanpepper"
+    },
+    {
+      "id": "garlic",
+      "name": {
+        "en": "Garlic",
+        "zh-Hans": "大蒜",
+        "zh-Hant": "大蒜"
+      },
+      "unit": "clove",
+      "priceQty": 1,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "garlic"
+    },
+    {
+      "id": "ginger",
+      "name": {
+        "en": "Ginger",
+        "zh-Hans": "姜",
+        "zh-Hant": "薑"
+      },
+      "unit": "g",
+      "priceQty": 50,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "ginger"
+    },
+    {
+      "id": "stock",
+      "name": {
+        "en": "Chicken stock or water",
+        "zh-Hans": "水或高汤",
+        "zh-Hant": "水或高湯"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "stock"
+    },
+    {
+      "id": "starch",
+      "name": {
+        "en": "Cornflour",
+        "zh-Hans": "玉米淀粉",
+        "zh-Hant": "玉米澱粉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "starch"
+    },
+    {
+      "id": "springonion",
+      "name": {
+        "en": "Spring onion",
+        "zh-Hans": "小葱",
+        "zh-Hant": "小蔥"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "springonion",
+      "aliases": [
+        "葱",
+        "蔥",
+        "Spring onions"
+      ]
+    },
+    {
+      "id": "oil",
+      "name": {
+        "en": "Oil for frying",
+        "zh-Hans": "油（用于油炸）",
+        "zh-Hant": "油（用於油炸）"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "oil"
+    },
+    {
+      "id": "chicken",
+      "name": {
+        "en": "Chicken, in pieces",
+        "zh-Hans": "鸡肉",
+        "zh-Hant": "雞肉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chicken"
+    },
+    {
+      "id": "eggwhite",
+      "name": {
+        "en": "Egg white",
+        "zh-Hans": "蛋清",
+        "zh-Hant": "蛋清"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "egg"
+    },
+    {
+      "id": "peanuts",
+      "name": {
+        "en": "Peanuts",
+        "zh-Hans": "花生",
+        "zh-Hant": "花生"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "peanut"
+    },
+    {
+      "id": "chillies",
+      "name": {
+        "en": "Thai chillies",
+        "zh-Hans": "泰国辣椒",
+        "zh-Hant": "泰國辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "vinegar",
+      "name": {
+        "en": "Malt vinegar",
+        "zh-Hans": "麦芽醋",
+        "zh-Hant": "麥芽醋"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "vinegar"
+    },
+    {
+      "id": "soy",
+      "name": {
+        "en": "Soy sauce",
+        "zh-Hans": "酱油",
+        "zh-Hant": "醬油"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "soysauce"
+    },
+    {
+      "id": "sugar",
+      "name": {
+        "en": "Sugar",
+        "zh-Hans": "糖",
+        "zh-Hant": "糖"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "flour",
+      "name": {
+        "en": "Toasted flour",
+        "zh-Hans": "烤面粉",
+        "zh-Hant": "烤麵粉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "flour"
+    },
+    {
+      "id": "water",
+      "name": {
+        "en": "Water",
+        "zh-Hans": "水",
+        "zh-Hant": "水"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "water"
+    },
+    {
+      "id": "cabbage",
+      "name": {
+        "en": "Cabbage",
+        "zh-Hans": "卷心菜",
+        "zh-Hant": "捲心菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cabbage"
+    },
+    {
+      "id": "sesameoil",
+      "name": {
+        "en": "Sesame oil",
+        "zh-Hans": "芝麻油",
+        "zh-Hant": "芝麻油"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sesameoil"
+    },
+    {
+      "id": "salt",
+      "name": {
+        "en": "Salt",
+        "zh-Hans": "盐",
+        "zh-Hant": "鹽"
+      },
+      "unit": "g",
+      "priceQty": 50,
+      "defaultPrice": 0.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "salt"
+    },
+    {
+      "id": "rice",
+      "name": {
+        "en": "Bomba rice, or another short grain",
+        "zh-Hans": "短粒米",
+        "zh-Hant": "短粒米"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "rice"
+    },
+    {
+      "id": "eggs",
+      "name": {
+        "en": "Eggs",
+        "zh-Hans": "鸡蛋",
+        "zh-Hant": "雞蛋"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "egg"
+    },
+    {
+      "id": "prawns",
+      "name": {
+        "en": "Prawns",
+        "zh-Hans": "虾",
+        "zh-Hant": "蝦"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "shrimp"
+    },
+    {
+      "id": "ham",
+      "name": {
+        "en": "Cooked ham",
+        "zh-Hans": "火腿",
+        "zh-Hant": "火腿"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "peas",
+      "name": {
+        "en": "Peas",
+        "zh-Hans": "豌豆",
+        "zh-Hant": "豌豆"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "greenbeans"
+    },
+    {
+      "id": "carrot",
+      "name": {
+        "en": "Carrot",
+        "zh-Hans": "胡萝卜",
+        "zh-Hant": "胡蘿蔔"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "carrot"
+    },
+    {
+      "id": "sake",
+      "name": {
+        "en": "Sake",
+        "zh-Hans": "清酒",
+        "zh-Hant": "清酒"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wine"
+    },
+    {
+      "id": "porkbelly",
+      "name": {
+        "en": "Pork belly",
+        "zh-Hans": "五花肉",
+        "zh-Hant": "五花肉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "pork"
+    },
+    {
+      "id": "rocksugar",
+      "name": {
+        "en": "Rock sugar",
+        "zh-Hans": "冰糖",
+        "zh-Hant": "冰糖"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "soysauce",
+      "name": {
+        "en": "Light soy sauce",
+        "zh-Hans": "生抽",
+        "zh-Hant": "生抽"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "soysauce"
+    },
+    {
+      "id": "darksoy",
+      "name": {
+        "en": "Dark soy sauce",
+        "zh-Hans": "老抽",
+        "zh-Hant": "老抽"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "soysauce"
+    },
+    {
+      "id": "wine",
+      "name": {
+        "en": "Shaoxing wine",
+        "zh-Hans": "绍兴酒",
+        "zh-Hant": "紹興酒"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wine"
+    },
+    {
+      "id": "staranise",
+      "name": {
+        "en": "Star anise",
+        "zh-Hans": "八角",
+        "zh-Hant": "八角"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "staranise"
+    },
+    {
+      "id": "cinnamon",
+      "name": {
+        "en": "Cinnamon sticks",
+        "zh-Hans": "肉桂棒",
+        "zh-Hant": "肉桂棒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cassia"
+    },
+    {
+      "id": "fish",
+      "name": {
+        "en": "Sea bass or bream",
+        "zh-Hans": "海鲈鱼或鲷鱼",
+        "zh-Hant": "海鱸魚或鯛魚"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 3.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "fish"
+    },
+    {
+      "id": "cilantro",
+      "name": {
+        "en": "Coriander",
+        "zh-Hans": "香菜",
+        "zh-Hant": "香菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cilantro"
+    },
+    {
+      "id": "shallot",
+      "name": {
+        "en": "Shallots",
+        "zh-Hans": "红葱头",
+        "zh-Hant": "紅蔥頭"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "onion"
+    },
+    {
+      "id": "fivespice",
+      "name": {
+        "en": "Five-spice powder",
+        "zh-Hans": "广式五香粉",
+        "zh-Hant": "廣式五香粉"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "fivespice"
+    },
+    {
+      "id": "egg",
+      "name": {
+        "en": "Egg for glazing",
+        "zh-Hans": "蛋液（淋面用）",
+        "zh-Hant": "蛋液（淋面用）"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "egg"
+    },
+    {
+      "id": "greens",
+      "name": {
+        "en": "Bok choy",
+        "zh-Hans": "白菜",
+        "zh-Hant": "白菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cabbage"
+    },
+    {
+      "id": "beefshank",
+      "name": {
+        "en": "Beef shank",
+        "zh-Hans": "牛腱肉",
+        "zh-Hant": "牛腱肉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 4.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "beef"
+    },
+    {
+      "id": "noodles",
+      "name": {
+        "en": "Noodles",
+        "zh-Hans": "面条",
+        "zh-Hant": "麵條"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "noodles"
+    },
+    {
+      "id": "tomato",
+      "name": {
+        "en": "Tomato",
+        "zh-Hans": "西红柿",
+        "zh-Hant": "西紅柿"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.7,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "tomato",
+      "aliases": [
+        "Tomatoes"
+      ]
+    },
+    {
+      "id": "bokchoy",
+      "name": {
+        "en": "Bok choy",
+        "zh-Hans": "小白菜",
+        "zh-Hant": "小白菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cabbage"
+    },
+    {
+      "id": "pickles",
+      "name": {
+        "en": "Pickled mustard greens",
+        "zh-Hans": "腌芥菜",
+        "zh-Hant": "醃芥菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "pineapple",
+      "name": {
+        "en": "Pineapple",
+        "zh-Hans": "菠萝",
+        "zh-Hant": "菠蘿"
+      },
+      "unit": "kg",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "pineapple"
+    },
+    {
+      "id": "wintermelon",
+      "name": {
+        "en": "Winter melon",
+        "zh-Hans": "冬瓜",
+        "zh-Hant": "冬瓜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wintermelon"
+    },
+    {
+      "id": "maltose",
+      "name": {
+        "en": "Maltose syrup",
+        "zh-Hans": "麦芽糖浆",
+        "zh-Hant": "麥芽糖漿"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "butter",
+      "name": {
+        "en": "Butter",
+        "zh-Hans": "黄油",
+        "zh-Hant": "黃油"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "butter"
+    },
+    {
+      "id": "milkpowder",
+      "name": {
+        "en": "Milk powder",
+        "zh-Hans": "奶粉",
+        "zh-Hant": "奶粉"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "milk"
+    },
+    {
+      "id": "cheese",
+      "name": {
+        "en": "Cheese for the pastel",
+        "zh-Hans": "用于糕点的奶酪",
+        "zh-Hant": "用於糕點的奶酪"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 4.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "icingsugar",
+      "name": {
+        "en": "Icing sugar",
+        "zh-Hans": "糖霜",
+        "zh-Hant": "糖霜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "kombu",
+      "name": {
+        "en": "Kombu",
+        "zh-Hans": "昆布",
+        "zh-Hant": "昆布"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "kelp"
+    },
+    {
+      "id": "katsuobushi",
+      "name": {
+        "en": "Katsuobushi and aonori",
+        "zh-Hans": "柴鱼和青海苔",
+        "zh-Hant": "柴魚和青海苔"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "miso",
+      "name": {
+        "en": "Miso paste",
+        "zh-Hans": "味噌",
+        "zh-Hant": "味噌"
+      },
+      "unit": "g",
+      "priceQty": 50,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "miso"
+    },
+    {
+      "id": "wakame",
+      "name": {
+        "en": "Dried wakame",
+        "zh-Hans": "干裙带菜",
+        "zh-Hant": "乾裙帶菜"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "nori"
+    },
+    {
+      "id": "chickenbones",
+      "name": {
+        "en": "Chicken carcasses",
+        "zh-Hans": "鸡骨",
+        "zh-Hant": "雞骨"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chicken"
+    },
+    {
+      "id": "shiitake",
+      "name": {
+        "en": "Shiitake mushrooms",
+        "zh-Hans": "香菇",
+        "zh-Hant": "香菇"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "mushroom"
+    },
+    {
+      "id": "mirin",
+      "name": {
+        "en": "Mirin",
+        "zh-Hans": "味醂",
+        "zh-Hant": "味醂"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wine"
+    },
+    {
+      "id": "vegetables",
+      "name": {
+        "en": "Sweet potato, aubergine, pumpkin, pepper",
+        "zh-Hans": "红薯、茄子、南瓜、辣椒",
+        "zh-Hant": "紅薯、茄子、南瓜、辣椒"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "eggplant"
+    },
+    {
+      "id": "icewater",
+      "name": {
+        "en": "Iced water",
+        "zh-Hans": "冰水",
+        "zh-Hant": "冰水"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "water"
+    },
+    {
+      "id": "dashi",
+      "name": {
+        "en": "Dashi",
+        "zh-Hans": "高汤",
+        "zh-Hant": "高湯"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "stock"
+    },
+    {
+      "id": "daikon",
+      "name": {
+        "en": "Daikon",
+        "zh-Hans": "白萝卜",
+        "zh-Hant": "白蘿蔔"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "daikon"
+    },
+    {
+      "id": "yam",
+      "name": {
+        "en": "Nagaimo yam",
+        "zh-Hans": "山药",
+        "zh-Hant": "山藥"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "yam"
+    },
+    {
+      "id": "tenkasu",
+      "name": {
+        "en": "Tenkasu tempura scraps",
+        "zh-Hans": "天かす（油炸碎屑）",
+        "zh-Hant": "天かす（油炸碎屑）"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "okonomisauce",
+      "name": {
+        "en": "Okonomi sauce",
+        "zh-Hans": "大阪烧酱",
+        "zh-Hant": "大阪燒醬"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "mayo",
+      "name": {
+        "en": "Mayonnaise",
+        "zh-Hans": "蛋黄酱",
+        "zh-Hant": "蛋黃醬"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "kamaboko",
+      "name": {
+        "en": "Kamaboko fish cake",
+        "zh-Hans": "鱼糕",
+        "zh-Hant": "魚糕"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 3.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "fish"
+    },
+    {
+      "id": "mitsuba",
+      "name": {
+        "en": "Mitsuba or coriander",
+        "zh-Hans": "三つ叶或香菜",
+        "zh-Hant": "三つ葉或香菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cilantro"
+    },
+    {
+      "id": "beef",
+      "name": {
+        "en": "Beef",
+        "zh-Hans": "牛肉",
+        "zh-Hant": "牛肉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 4.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "beef"
+    },
+    {
+      "id": "spinach",
+      "name": {
+        "en": "Spinach",
+        "zh-Hans": "菠菜",
+        "zh-Hant": "菠菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "spinach"
+    },
+    {
+      "id": "beansprouts",
+      "name": {
+        "en": "Bean sprouts",
+        "zh-Hans": "豆芽",
+        "zh-Hant": "豆芽"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "soybeansprout"
+    },
+    {
+      "id": "mushrooms",
+      "name": {
+        "en": "Mushrooms",
+        "zh-Hans": "蘑菇",
+        "zh-Hant": "蘑菇"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "mushroom"
+    },
+    {
+      "id": "gochujang",
+      "name": {
+        "en": "Gochujang",
+        "zh-Hans": "韩式辣酱",
+        "zh-Hant": "韓式辣醬"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "gochujang"
+    },
+    {
+      "id": "kimchi",
+      "name": {
+        "en": "Over-fermented kimchi",
+        "zh-Hans": "过熟泡菜",
+        "zh-Hant": "過熟泡菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "kimchi"
+    },
+    {
+      "id": "onion",
+      "name": {
+        "en": "Onion",
+        "zh-Hans": "洋葱",
+        "zh-Hant": "洋蔥"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "onion"
+    },
+    {
+      "id": "gochugaru",
+      "name": {
+        "en": "Gochugaru flakes",
+        "zh-Hans": "红辣椒粉",
+        "zh-Hant": "紅辣椒粉"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "glutinousrice",
+      "name": {
+        "en": "Glutinous rice",
+        "zh-Hans": "糯米",
+        "zh-Hant": "糯米"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "glutinousrice"
+    },
+    {
+      "id": "ginseng",
+      "name": {
+        "en": "Ginseng root",
+        "zh-Hans": "人参",
+        "zh-Hant": "人參"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "ginseng"
+    },
+    {
+      "id": "jujube",
+      "name": {
+        "en": "Jujube dates",
+        "zh-Hans": "红枣",
+        "zh-Hant": "紅棗"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "jujube"
+    },
+    {
+      "id": "chestnuts",
+      "name": {
+        "en": "Chestnuts",
+        "zh-Hans": "栗子",
+        "zh-Hant": "栗子"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chestnut"
+    },
+    {
+      "id": "lemongrass",
+      "name": {
+        "en": "Lemongrass",
+        "zh-Hans": "香茅",
+        "zh-Hant": "香茅"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lemongrass"
+    },
+    {
+      "id": "galangal",
+      "name": {
+        "en": "Galangal",
+        "zh-Hans": "高良姜",
+        "zh-Hant": "高良薑"
+      },
+      "unit": "slice",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "galangal"
+    },
+    {
+      "id": "limeleaves",
+      "name": {
+        "en": "Kaffir lime leaves",
+        "zh-Hans": "青柠叶",
+        "zh-Hant": "青檸葉"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "limeleaves"
+    },
+    {
+      "id": "chili",
+      "name": {
+        "en": "Chillies",
+        "zh-Hans": "辣椒",
+        "zh-Hant": "辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "fishsauce",
+      "name": {
+        "en": "Fish sauce",
+        "zh-Hans": "鱼露",
+        "zh-Hant": "魚露"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 3.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "fishsauce"
+    },
+    {
+      "id": "limejuice",
+      "name": {
+        "en": "Lime juice",
+        "zh-Hans": "青柠汁",
+        "zh-Hant": "青檸汁"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lime"
+    },
+    {
+      "id": "tamarind",
+      "name": {
+        "en": "Tamarind paste",
+        "zh-Hans": "罗望子酱",
+        "zh-Hant": "羅望子醬"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "palmsugar",
+      "name": {
+        "en": "Palm sugar",
+        "zh-Hans": "棕榈糖",
+        "zh-Hant": "棕櫚糖"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "chives",
+      "name": {
+        "en": "Garlic chives",
+        "zh-Hans": "韭菜",
+        "zh-Hant": "韭菜"
+      },
+      "unit": "clove",
+      "priceQty": 1,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "garlic"
+    },
+    {
+      "id": "lime",
+      "name": {
+        "en": "Limes",
+        "zh-Hans": "青柠",
+        "zh-Hant": "青檸"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lime"
+    },
+    {
+      "id": "holybasil",
+      "name": {
+        "en": "Holy basil",
+        "zh-Hans": "圣罗勒",
+        "zh-Hant": "聖羅勒"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "oystersauce",
+      "name": {
+        "en": "Oyster sauce",
+        "zh-Hans": "蚝油",
+        "zh-Hant": "蠔油"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "oyster"
+    },
+    {
+      "id": "massamanpaste",
+      "name": {
+        "en": "Massaman curry paste",
+        "zh-Hans": "马萨曼咖喱酱",
+        "zh-Hant": "馬薩曼咖哩醬"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "coconutmilk",
+      "name": {
+        "en": "Coconut milk",
+        "zh-Hans": "椰奶",
+        "zh-Hant": "椰奶"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "milk"
+    },
+    {
+      "id": "potato",
+      "name": {
+        "en": "Potatoes",
+        "zh-Hans": "土豆",
+        "zh-Hant": "馬鈴薯"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "potato"
+    },
+    {
+      "id": "cardamom",
+      "name": {
+        "en": "Cardamom pods",
+        "zh-Hans": "小豆蔻",
+        "zh-Hant": "小豆蔻"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cardamom"
+    },
+    {
+      "id": "bones",
+      "name": {
+        "en": "Beef marrow bones",
+        "zh-Hans": "牛髓骨",
+        "zh-Hant": "牛髓骨"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 4.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "beef"
+    },
+    {
+      "id": "brisket",
+      "name": {
+        "en": "Brisket",
+        "zh-Hans": "牛腩",
+        "zh-Hant": "牛腩"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "beef"
+    },
+    {
+      "id": "steak",
+      "name": {
+        "en": "Sirloin",
+        "zh-Hans": "西冷牛排",
+        "zh-Hant": "西冷牛排"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "beef"
+    },
+    {
+      "id": "coriander",
+      "name": {
+        "en": "Coriander seeds",
+        "zh-Hans": "芫荽籽",
+        "zh-Hant": "芫荽籽"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cilantro"
+    },
+    {
+      "id": "herbs",
+      "name": {
+        "en": "Mint, perilla, coriander",
+        "zh-Hans": "薄荷、紫苏、香菜",
+        "zh-Hant": "薄荷、紫蘇、香菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "springonion"
+    },
+    {
+      "id": "baguette",
+      "name": {
+        "en": "Baguettes",
+        "zh-Hans": "法棍面包",
+        "zh-Hant": "法棍麵包"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "pate",
+      "name": {
+        "en": "Chicken liver pâté",
+        "zh-Hans": "鸡肝肉酱",
+        "zh-Hant": "雞肝肉醬"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chicken"
+    },
+    {
+      "id": "cucumber",
+      "name": {
+        "en": "Cucumber",
+        "zh-Hans": "黄瓜",
+        "zh-Hant": "黃瓜"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cucumber"
+    },
+    {
+      "id": "chilli",
+      "name": {
+        "en": "Fresh chilli",
+        "zh-Hans": "新鲜辣椒",
+        "zh-Hant": "新鮮辣椒"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "porkmince",
+      "name": {
+        "en": "Minced pork",
+        "zh-Hans": "猪肉馅",
+        "zh-Hant": "豬肉餡"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "pork"
+    },
+    {
+      "id": "vermicelli",
+      "name": {
+        "en": "Rice vermicelli",
+        "zh-Hans": "米粉",
+        "zh-Hant": "米粉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "noodles"
+    },
+    {
+      "id": "greenpapaya",
+      "name": {
+        "en": "Green papaya or daikon",
+        "zh-Hans": "青木瓜或白萝卜",
+        "zh-Hant": "青木瓜或白蘿蔔"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "daikon"
+    },
+    {
+      "id": "lettuce",
+      "name": {
+        "en": "Lettuce",
+        "zh-Hans": "生菜",
+        "zh-Hant": "生菜"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lettuce"
+    },
+    {
+      "id": "pepper",
+      "name": {
+        "en": "Bell pepper",
+        "zh-Hans": "甜椒",
+        "zh-Hant": "甜椒"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "pepper"
+    },
+    {
+      "id": "ricepaper",
+      "name": {
+        "en": "Rice paper",
+        "zh-Hans": "米纸",
+        "zh-Hant": "米紙"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "rice"
+    },
+    {
+      "id": "mint",
+      "name": {
+        "en": "Mint",
+        "zh-Hans": "薄荷",
+        "zh-Hant": "薄荷"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "mint"
+    },
+    {
+      "id": "peanutbutter",
+      "name": {
+        "en": "Peanut butter",
+        "zh-Hans": "花生酱",
+        "zh-Hant": "花生醬"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "peanut"
+    },
+    {
+      "id": "hoisin",
+      "name": {
+        "en": "Hoisin sauce",
+        "zh-Hans": "海鲜酱",
+        "zh-Hant": "海鮮醬"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "avocado",
+      "name": {
+        "en": "Avocado",
+        "zh-Hans": "牛油果",
+        "zh-Hant": "牛油果"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 3.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "avocado"
+    },
+    {
+      "id": "jalapeno",
+      "name": {
+        "en": "Jalapeño",
+        "zh-Hans": "哈拉佩诺辣椒",
+        "zh-Hant": "哈拉佩諾辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "guajillo",
+      "name": {
+        "en": "Guajillo chillies",
+        "zh-Hans": "瓜希洛辣椒",
+        "zh-Hant": "瓜希洛辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "ancho",
+      "name": {
+        "en": "Ancho chillies",
+        "zh-Hans": "安乔辣椒",
+        "zh-Hant": "安喬辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "achiote",
+      "name": {
+        "en": "Achiote paste",
+        "zh-Hans": "阿奇奥特酱",
+        "zh-Hant": "阿奇奧特醬"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "cumin",
+      "name": {
+        "en": "Ground cumin",
+        "zh-Hans": "孜然粉",
+        "zh-Hant": "孜然粉"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cumin"
+    },
+    {
+      "id": "oregano",
+      "name": {
+        "en": "Mexican oregano",
+        "zh-Hans": "墨西哥牛至",
+        "zh-Hant": "墨西哥牛至"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "tortillas",
+      "name": {
+        "en": "Corn tortillas",
+        "zh-Hans": "玉米饼",
+        "zh-Hant": "玉米餅"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "corn"
+    },
+    {
+      "id": "hominy",
+      "name": {
+        "en": "Hominy",
+        "zh-Hans": "玉米粒",
+        "zh-Hant": "玉米粒"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "corn"
+    },
+    {
+      "id": "bay",
+      "name": {
+        "en": "Bay leaf",
+        "zh-Hans": "月桂叶",
+        "zh-Hant": "月桂葉"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null,
+      "aliases": [
+        "Bay leaves"
+      ]
+    },
+    {
+      "id": "radish",
+      "name": {
+        "en": "Radish, cabbage, lime, onion",
+        "zh-Hans": "萝卜、卷心菜、青柠、洋葱",
+        "zh-Hant": "蘿蔔、捲心菜、青檸、洋蔥"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "radish"
+    },
+    {
+      "id": "tostadas",
+      "name": {
+        "en": "Tostadas",
+        "zh-Hans": "托斯塔达",
+        "zh-Hant": "托斯塔達"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "pasillachili",
+      "name": {
+        "en": "Pasilla chillies",
+        "zh-Hans": "帕西拉辣椒",
+        "zh-Hant": "帕西拉辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "mulatochili",
+      "name": {
+        "en": "Mulato chillies",
+        "zh-Hans": "穆拉托辣椒",
+        "zh-Hant": "穆拉托辣椒"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "almonds",
+      "name": {
+        "en": "Almonds",
+        "zh-Hans": "杏仁",
+        "zh-Hant": "杏仁"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "almond"
+    },
+    {
+      "id": "sesame",
+      "name": {
+        "en": "Sesame seeds",
+        "zh-Hans": "芝麻",
+        "zh-Hant": "芝麻"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sesame"
+    },
+    {
+      "id": "raisins",
+      "name": {
+        "en": "Raisins",
+        "zh-Hans": "葡萄干",
+        "zh-Hant": "葡萄乾"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "tomatillo",
+      "name": {
+        "en": "Tomatillos",
+        "zh-Hans": "酸浆果",
+        "zh-Hant": "酸漿果"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "tomato"
+    },
+    {
+      "id": "clove",
+      "name": {
+        "en": "Cloves",
+        "zh-Hans": "丁香",
+        "zh-Hant": "丁香"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "clove"
+    },
+    {
+      "id": "chocolate",
+      "name": {
+        "en": "Dark chocolate",
+        "zh-Hans": "黑巧克力",
+        "zh-Hant": "黑巧克力"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cocoa"
+    },
+    {
+      "id": "bread",
+      "name": {
+        "en": "Stale bread",
+        "zh-Hans": "硬面包",
+        "zh-Hant": "硬麵包"
+      },
+      "unit": "slice",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "lard",
+      "name": {
+        "en": "Lard",
+        "zh-Hans": "猪油",
+        "zh-Hant": "豬油"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "paprika",
+      "name": {
+        "en": "Sweet paprika",
+        "zh-Hans": "烟熏红椒粉",
+        "zh-Hant": "煙燻紅椒粉"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "brownsugar",
+      "name": {
+        "en": "Brown sugar",
+        "zh-Hans": "红糖",
+        "zh-Hant": "紅糖"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "brownsugar"
+    },
+    {
+      "id": "mustardpowder",
+      "name": {
+        "en": "Mustard powder",
+        "zh-Hans": "芥末粉",
+        "zh-Hant": "芥末粉"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "garlicpowder",
+      "name": {
+        "en": "Garlic powder",
+        "zh-Hans": "蒜粉",
+        "zh-Hant": "蒜粉"
+      },
+      "unit": "clove",
+      "priceQty": 1,
+      "defaultPrice": 0.4,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "garlic"
+    },
+    {
+      "id": "cayenne",
+      "name": {
+        "en": "Cayenne",
+        "zh-Hans": "卡宴辣椒粉",
+        "zh-Hant": "卡宴辣椒粉"
+      },
+      "unit": "tsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "mustard",
+      "name": {
+        "en": "Mustard",
+        "zh-Hans": "芥末",
+        "zh-Hant": "芥末"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "applejuice",
+      "name": {
+        "en": "Apple juice",
+        "zh-Hans": "苹果汁",
+        "zh-Hant": "蘋果汁"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "apple"
+    },
+    {
+      "id": "woodchips",
+      "name": {
+        "en": "Hickory or apple wood chips",
+        "zh-Hans": "橡木或苹果木屑",
+        "zh-Hant": "橡木或蘋果木屑"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "apple"
+    },
+    {
+      "id": "buns",
+      "name": {
+        "en": "Buns",
+        "zh-Hans": "面包",
+        "zh-Hant": "麵包"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "wings",
+      "name": {
+        "en": "Chicken wings",
+        "zh-Hans": "鸡翅",
+        "zh-Hant": "雞翅"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wings"
+    },
+    {
+      "id": "bakingpowder",
+      "name": {
+        "en": "Baking powder",
+        "zh-Hans": "泡打粉",
+        "zh-Hant": "泡打粉"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "hotsauce",
+      "name": {
+        "en": "Hot pepper sauce",
+        "zh-Hans": "辣酱",
+        "zh-Hant": "辣醬"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "chili"
+    },
+    {
+      "id": "celery",
+      "name": {
+        "en": "Celery",
+        "zh-Hans": "芹菜棒",
+        "zh-Hant": "芹菜棒"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "celery"
+    },
+    {
+      "id": "bluecheese",
+      "name": {
+        "en": "Blue cheese dip",
+        "zh-Hans": "蓝纹奶酪蘸酱",
+        "zh-Hant": "藍紋奶酪蘸醬"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 4.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "clams",
+      "name": {
+        "en": "Clams",
+        "zh-Hans": "蛤蜊",
+        "zh-Hant": "蛤蜊"
+      },
+      "unit": "kg",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "clam"
+    },
+    {
+      "id": "bacon",
+      "name": {
+        "en": "Smoked bacon",
+        "zh-Hans": "烟熏培根",
+        "zh-Hant": "煙燻培根"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "cream",
+      "name": {
+        "en": "Double cream",
+        "zh-Hans": "双倍奶油",
+        "zh-Hant": "雙倍奶油"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 2.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "milk",
+      "name": {
+        "en": "Milk",
+        "zh-Hans": "牛奶",
+        "zh-Hant": "牛奶"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "milk"
+    },
+    {
+      "id": "thyme",
+      "name": {
+        "en": "Thyme",
+        "zh-Hans": "百里香",
+        "zh-Hant": "百里香"
+      },
+      "unit": "sprig",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "crackers",
+      "name": {
+        "en": "Graham crackers or digestives",
+        "zh-Hans": "格雷厄姆饼干或消化饼",
+        "zh-Hant": "格雷厄姆餅乾或消化餅"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "oyster"
+    },
+    {
+      "id": "condensedmilk",
+      "name": {
+        "en": "Condensed milk",
+        "zh-Hans": "炼乳",
+        "zh-Hant": "煉乳"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 1.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "milk"
+    },
+    {
+      "id": "spaghetti",
+      "name": {
+        "en": "Spaghetti",
+        "zh-Hans": "意大利面",
+        "zh-Hant": "意大利麵"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "noodles"
+    },
+    {
+      "id": "guanciale",
+      "name": {
+        "en": "Guanciale",
+        "zh-Hans": "古安切拉（腌猪颊肉）",
+        "zh-Hant": "古安切拉（醃豬頰肉）"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "yolks",
+      "name": {
+        "en": "Egg yolks",
+        "zh-Hans": "蛋黄",
+        "zh-Hant": "蛋黃"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "egg"
+    },
+    {
+      "id": "pecorino",
+      "name": {
+        "en": "Pecorino romano",
+        "zh-Hans": "佩科里诺罗马诺奶酪",
+        "zh-Hant": "佩科里諾羅馬諾奶酪"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "yeast",
+      "name": {
+        "en": "Fresh yeast",
+        "zh-Hans": "新鲜酵母",
+        "zh-Hant": "新鮮酵母"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "doughsalt",
+      "name": {
+        "en": "Salt for the dough",
+        "zh-Hans": "面团盐",
+        "zh-Hant": "麵團鹽"
+      },
+      "unit": "g",
+      "priceQty": 50,
+      "defaultPrice": 0.2,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "salt"
+    },
+    {
+      "id": "mozzarella",
+      "name": {
+        "en": "Fior di latte mozzarella",
+        "zh-Hans": "Fior di latte 马苏里拉",
+        "zh-Hant": "Fior di latte 馬蘇里拉"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "basil",
+      "name": {
+        "en": "Basil",
+        "zh-Hans": "罗勒",
+        "zh-Hant": "羅勒"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "mascarpone",
+      "name": {
+        "en": "Mascarpone",
+        "zh-Hans": "马斯卡彭奶酪",
+        "zh-Hant": "馬斯卡彭奶酪"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "whites",
+      "name": {
+        "en": "Egg whites",
+        "zh-Hans": "蛋白",
+        "zh-Hant": "蛋白"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "egg"
+    },
+    {
+      "id": "savoiardi",
+      "name": {
+        "en": "Savoiardi",
+        "zh-Hans": "萨沃伊饼干",
+        "zh-Hant": "薩沃伊餅乾"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "coffee",
+      "name": {
+        "en": "Strong espresso",
+        "zh-Hans": "浓缩咖啡",
+        "zh-Hant": "濃縮咖啡"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "coffee"
+    },
+    {
+      "id": "marsala",
+      "name": {
+        "en": "Marsala",
+        "zh-Hans": "马萨拉酒",
+        "zh-Hant": "馬薩拉酒"
+      },
+      "unit": "tbsp",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wine"
+    },
+    {
+      "id": "cocoa",
+      "name": {
+        "en": "Cocoa powder",
+        "zh-Hans": "可可粉",
+        "zh-Hant": "可可粉"
+      },
+      "unit": "toTaste",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "cocoa"
+    },
+    {
+      "id": "aubergine",
+      "name": {
+        "en": "Aubergine",
+        "zh-Hans": "茄子",
+        "zh-Hant": "茄子"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "eggplant"
+    },
+    {
+      "id": "courgette",
+      "name": {
+        "en": "Courgette",
+        "zh-Hans": "西葫芦",
+        "zh-Hant": "西葫蘆"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "eggplant"
+    },
+    {
+      "id": "doughbutter",
+      "name": {
+        "en": "Butter for the dough",
+        "zh-Hans": "面团用黄油",
+        "zh-Hant": "麵團用黃油"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "butter"
+    },
+    {
+      "id": "laminatingbutter",
+      "name": {
+        "en": "Butter for laminating",
+        "zh-Hans": "层叠用黄油",
+        "zh-Hant": "層疊用黃油"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "butter"
+    },
+    {
+      "id": "vanilla",
+      "name": {
+        "en": "Vanilla pod",
+        "zh-Hans": "香草荚",
+        "zh-Hant": "香草莢"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "topsugar",
+      "name": {
+        "en": "Sugar for the top",
+        "zh-Hans": "顶部焦糖用糖",
+        "zh-Hant": "頂部焦糖用糖"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "sugar"
+    },
+    {
+      "id": "rabbit",
+      "name": {
+        "en": "Rabbit, in pieces",
+        "zh-Hans": "兔块",
+        "zh-Hant": "兔塊"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "rabbit"
+    },
+    {
+      "id": "greenbeans",
+      "name": {
+        "en": "Flat green beans",
+        "zh-Hans": "扁豆角",
+        "zh-Hant": "扁豆角"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "greenbeans"
+    },
+    {
+      "id": "butterbeans",
+      "name": {
+        "en": "Large white beans",
+        "zh-Hans": "大白豆",
+        "zh-Hant": "大白豆"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 2.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "saffron",
+      "name": {
+        "en": "Saffron",
+        "zh-Hans": "藏红花",
+        "zh-Hant": "藏紅花"
+      },
+      "unit": "pinch",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "saffron"
+    },
+    {
+      "id": "rosemary",
+      "name": {
+        "en": "Rosemary",
+        "zh-Hans": "迷迭香",
+        "zh-Hant": "迷迭香"
+      },
+      "unit": "sprig",
+      "priceQty": 1,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "cod",
+      "name": {
+        "en": "Cod fillet",
+        "zh-Hans": "鳕鱼片",
+        "zh-Hant": "鱈魚片"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "fish"
+    },
+    {
+      "id": "beer",
+      "name": {
+        "en": "Lager",
+        "zh-Hans": "拉格啤酒",
+        "zh-Hant": "拉格啤酒"
+      },
+      "unit": "ml",
+      "priceQty": 100,
+      "defaultPrice": 0.8,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "wine"
+    },
+    {
+      "id": "pastry",
+      "name": {
+        "en": "Puff pastry",
+        "zh-Hans": "酥皮",
+        "zh-Hant": "酥皮"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "lemonpeel",
+      "name": {
+        "en": "Lemon peel",
+        "zh-Hans": "柠檬皮",
+        "zh-Hant": "檸檬皮"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lemon"
+    },
+    {
+      "id": "purplecorn",
+      "name": {
+        "en": "Purple corn",
+        "zh-Hans": "紫玉米",
+        "zh-Hant": "紫玉米"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "corn"
+    },
+    {
+      "id": "orangepeel",
+      "name": {
+        "en": "Orange peel",
+        "zh-Hans": "橙皮",
+        "zh-Hant": "橙皮"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 0.6,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": null
+    },
+    {
+      "id": "lemon",
+      "name": {
+        "en": "Lemon",
+        "zh-Hans": "柠檬",
+        "zh-Hant": "檸檬"
+      },
+      "unit": "piece",
+      "priceQty": 1,
+      "defaultPrice": 1.5,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "lemon"
+    },
+    {
+      "id": "greentea",
+      "name": {
+        "en": "Green tea",
+        "zh-Hans": "绿茶",
+        "zh-Hant": "綠茶"
+      },
+      "unit": "g",
+      "priceQty": 100,
+      "defaultPrice": 1.0,
+      "priceNote": "placeholder RMB, not live market data",
+      "userPrices": {},
+      "tcmEntry": "greentea"
+    }
+  ]
+}

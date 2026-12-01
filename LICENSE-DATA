@@ -1,0 +1,31 @@
+Recipe data — Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0)
+
+The recipe data shipped with Apothecary Kittchen （食补小铺） — the curated
+collection in data/recipes.json and data/ingredients.json — is licensed
+under CC BY-SA 4.0.
+
+Licence deed:  https://creativecommons.org/licenses/by-sa/4.0/
+Legal code:    https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+You are free to share and adapt the data, for any purpose, under these terms:
+  * Attribution — give appropriate credit, link to the licence, and indicate
+    if changes were made.
+  * ShareAlike — distribute contributions under the same licence.
+  * No additional restrictions beyond the licence.
+
+Attribution for the curated collection: adapted and translated from UniTools
+World Recipes (https://theunitools.com/en/data), itself shared under
+CC BY-SA 4.0; changes made: translated, edited, and food-nature (TCM) notes
+added.
+
+The library data (data/library/) was adapted in our own words from the
+public recipe pages each record names as its reference; those references and
+their own terms are recorded per record in the app, and the referenced sites
+are not affiliated with this shop and do not endorse these versions. Part of
+the earliest library batch was gathered with the help of TheMealDB. This
+library data is likewise shared under CC BY-SA 4.0, without claiming
+copyright in uncopyrightable facts or in third-party source wording.
+
+Note: this file identifies the licence and where its full legal text lives;
+it is not itself the licence.
