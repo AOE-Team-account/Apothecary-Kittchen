@@ -7,7 +7,7 @@ Regenerate after the library changes:
     python3 pipeline/build_library_bundle.py
 
 - `index.json` — light search index. `items` rows are arrays:
-  `[id, nameEn, nameZhHans, nameZhHant, cuisine, type, kcalPerServing|null, natureKey, chunkNo]`
+  `[id, nameEn, nameZhHans, nameZhHant, cuisine, type, kcalPerServing|null, natureKey, chunkNo, taste]`
 - `chunk-NNN.json` — `{ "records": [ ... ] }`, the full library records,
   250 per chunk. The app fetches a chunk only when one of its recipes is opened.
 
@@ -17,8 +17,12 @@ translations from `pipeline/note_zh.py` (notes become
 `{"en", "zh-Hans", "zh-Hant"}` objects when a translation exists), the
 TCM driver repair (drivers re-resolved against the corrected ingredient
 rows via `pipeline/tcm_rules.py`; dish-level TCM values are never
-recomputed), and the round-6 legal-pass transforms from
+recomputed), the round-6 legal-pass transforms from
 `pipeline/legal_overrides.py`: two wildlife-named dishes renamed for the
-meat they actually use, one record that genuinely cooks a wild seabird
-dropped, and a `safety` list of food-safety caution codes (raw-egg,
-raw-fish, cassava, ackee, kidney-beans) on the records that need one.
+meat they actually use, two records that genuinely cook protected wild
+animals dropped (a wild seabird, round 6; a coconut crab, round 8 fixes
+pass 2), a `safety` list of food-safety caution codes (raw-egg,
+raw-fish, cassava, ackee, kidney-beans, alcohol, pokeweed, raw-meat)
+on the records that need one, and (category sweep 5) a derived
+`taste` tag ("sweet" / "salty" / "neutral") on bread-type records
+from `pipeline/bakery_taste.py`.
