@@ -11,13 +11,22 @@ Adapted and translated from **UniTools World Recipes**
 Changes: translated, edited, and food-nature (TCM) notes added.
 This shop's curated recipe data is likewise shared under CC BY-SA 4.0.
 
-## The library (10,010 recipes)
+## The library (25,257 recipes)
 
 The library's recipes were adapted in our own words from public recipe
 pages; each recipe names its reference page in the app ("Reference
 recipe"). The referenced sites are not affiliated with this shop and do
 not endorse these versions. Part of the earliest batch was gathered with
 the help of **TheMealDB** — thank you to TheMealDB and its contributors.
+
+## Prices
+
+The price book and the reference-store selector are documented on the
+in-app page: every store price is tagged "Published price" or
+"Estimate", with the method and the dataset's `updated` date. The
+figures are refreshed monthly by `pipeline/refresh_prices.py`. Prices
+you type in yourself, for your local market, are stored only on your
+own device.
 
 ## Fonts
 
@@ -27,11 +36,17 @@ Noto Sans SC and Noto Sans TC are used under the SIL Open Font License
 
 ## Artwork
 
-The fox mascot （包包 Baobao), seals and other artwork are © the shop's
-maker, all rights reserved. The seal glyphs are set in Noto type
-(SIL OFL 1.1).
+Baobao the Bun Fox （包包）, Mochi the kitten chef （麻薯）, the seals and
+other artwork are © the shop's maker, all rights reserved. The seal
+glyphs are set in Noto type (SIL OFL 1.1).
 
 ## Code
 
 The shop's own code (index.html, js/, css/) is shared under the
 MIT License.
+
+## Safety, allergies and privacy
+
+The in-app page also carries the shop's allergen, food-safety and
+privacy notes. The full policy texts live in the repository's
+DISCLAIMER.md and PRIVACY.md.

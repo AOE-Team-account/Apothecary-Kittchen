@@ -364,6 +364,10 @@ function renderSources() {
     <p>${tr("sourcesCode")}</p>
     <h3>${tr("sourcesPricesTitle")}</h3>
     <p>${tr("sourcesPrices")}</p>
+    <h3>${tr("sourcesSafetyTitle")}</h3>
+    <p>${tr("sourcesSafety")}</p>
+    <h3>${tr("sourcesPrivacyTitle")}</h3>
+    <p>${tr("sourcesPrivacy")}</p>
     <h3>${tr("tcmTitle")}</h3>
     <div class="disclaimer">${tr("disclaimer")}</div>
     <div class="disclaimer">${tr("safetyNotice")}</div>
