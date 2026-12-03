@@ -74,14 +74,29 @@ async function seedIfNeeded() {
   await putAll("recipes", recipes.recipes || recipes);
   await putAll("ingredients", ingredients.ingredients || ingredients);
   if (!seeded) {
-    const plan = defaultPlan();
-    await kvSet("plan", plan);
-    await kvSet("favorites", ["mapo-tofu", "pho-bo", "croissant"]);
+    // Round 7: a first launch starts with a completely EMPTY weekly ledger
+    // and no pre-filled favourites; the setup flow (app.js) drafts the first
+    // week. Returning users (seeded in an earlier round) keep their data —
+    // nothing below runs for them.
+    await kvSet("plan", emptyPlan());
+    await kvSet("favorites", []);
     await kvSet("extraList", []);
     await kvSet("checked", []);
+    await kvSet("setup", null);
+    await kvSet("pantry", []);
     await kvSet("seeded", true);
   }
-  return { recipes: await getAll("recipes"), ingredients: await getAll("ingredients") };
+  return {
+    recipes: await getAll("recipes"),
+    ingredients: await getAll("ingredients"),
+    shopMap: ingredients.shopMap || {}
+  };
+}
+
+function emptyPlan() {
+  const plan = {};
+  for (const d of DAY_KEYS) plan[d] = { breakfast: null, lunch: null, dinner: null, prep: null };
+  return plan;
 }
 
 function defaultPlan() {

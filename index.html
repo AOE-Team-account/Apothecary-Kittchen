@@ -3,19 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script>
-  (function () {
-    // Resolve assets correctly on GitHub Pages project sites
-    // (e.g. /Apothecary-Kittchen/) and when the trailing slash is missing.
-    var p = location.pathname;
-    if (!/\/$/.test(p) && !/\.[A-Za-z0-9]+$/.test(p)) p += "/";
-    else p = p.replace(/\/[^/]*$/, "/");
-    var b = document.createElement("base");
-    b.href = p;
-    document.head.appendChild(b);
-  })();
-  </script>
-  <link rel="icon" href="./img/fox-small.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon-180.png" />
   <title>食补小铺 · Apothecary Kittchen</title>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>

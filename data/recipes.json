@@ -10308,6 +10308,7 @@
       "country": "FR",
       "cuisine": "european",
       "category": "bread",
+      "taste": "neutral",
       "tags": [
         "bread",
         "european",

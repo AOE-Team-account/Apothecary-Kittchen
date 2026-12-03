@@ -21,10 +21,21 @@ let STATE = {
   libCuisine: "",
   libType: "",
   libNature: "",
+  libTaste: "",
   libMaxKcal: "",
   libLimit: 120,
   libChunks: {},
-  libChunkLoading: {}
+  libChunkLoading: {},
+  // Round 7: price-book shop map (ingredient id -> shop item id for the few
+  // preparation ids that are not sold on their own), the onboarding setup
+  // and the pantry shelf.
+  shopMap: {},
+  setup: null,
+  pantry: [],
+  setupDraft: null,
+  pickerQ: "",
+  priceQ: "",
+  pantryQ: ""
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -32,6 +43,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const data = await seedIfNeeded();
     STATE.recipes = data.recipes;
     STATE.ingredients = data.ingredients;
+    STATE.shopMap = data.shopMap || {};
+    STATE.setup = await kvGet("setup", null);
+    STATE.pantry = await kvGet("pantry", []);
     STATE.plan = await kvGet("plan", defaultPlan());
     STATE.favorites = await kvGet("favorites", []);
     STATE.extraList = await kvGet("extraList", []);
@@ -109,6 +123,8 @@ function route() {
   if (parts[0] === "library") return { name: "library" };
   if (parts[0] === "lib" && parts[1]) return { name: "lib", id: parts[1] };
   if (parts[0] === "plan") return { name: "plan" };
+  if (parts[0] === "setup") return { name: "setup" };
+  if (parts[0] === "pantry") return { name: "pantry" };
   if (parts[0] === "list") return { name: "list" };
   if (parts[0] === "prices") return { name: "prices" };
   if (parts[0] === "sources") return { name: "sources" };
@@ -117,6 +133,49 @@ function route() {
 
 function recipeById(id) { return STATE.recipes.find(r => r.id === id); }
 function ingById(id) { return STATE.ingredients.find(i => i.id === id); }
+
+// The shop item a recipe ingredient is bought as (round 7): most ids are
+// their own shop item; a few preparation ids (egg yolk, lemon zest…) map
+// onto the whole food via ingredients.json's shopMap.
+function shopIdFor(id) { return (STATE.shopMap && STATE.shopMap[id]) || id; }
+function shopItemFor(id) { return ingById(shopIdFor(id)); }
+
+// Plan slot values: a plain id is a curated recipe; "lib:<id>" is a library
+// recipe (round 7 — the planner searches both shelves).
+function parseSlot(v) {
+  if (!v) return null;
+  if (typeof v === "string" && v.startsWith("lib:")) return { src: "lib", id: v.slice(4) };
+  return { src: "cur", id: v };
+}
+function slotRecipe(v) {
+  const p = parseSlot(v);
+  if (!p) return null;
+  if (p.src === "cur") return recipeById(p.id);
+  const chunkNo = libChunkNoOf(p.id);
+  const chunk = chunkNo != null ? STATE.libChunks[chunkNo] : null;
+  return chunk ? chunk.find(x => x.id === p.id) : null;
+}
+function libChunkNoOf(id) {
+  if (!STATE.libIndex) return null;
+  const it = STATE.libIndex.items.find(x => x[0] === id);
+  return it ? it[8] : null;
+}
+function slotName(v) {
+  const p = parseSlot(v);
+  if (!p) return "";
+  if (p.src === "cur") { const r = recipeById(p.id); return r ? txt(r.name) : p.id; }
+  if (STATE.libIndex) {
+    const it = STATE.libIndex.items.find(x => x[0] === p.id);
+    if (it) return libItemName(it);
+  }
+  const r = slotRecipe(v);
+  return r ? txt(r.name) : p.id;
+}
+function slotHref(v) {
+  const p = parseSlot(v);
+  if (!p) return "#/plan";
+  return p.src === "cur" ? `#/recipe/${p.id}` : `#/lib/${p.id}`;
+}
 
 function natureOf(r) {
   return (r.tcm && r.tcm.nature) || "neutral";
@@ -230,11 +289,21 @@ function render() {
   else if (r.name === "library") root.innerHTML = renderLibrary();
   else if (r.name === "lib") root.innerHTML = renderLibRecipe(r.id);
   else if (r.name === "plan") root.innerHTML = renderPlan();
+  else if (r.name === "setup") root.innerHTML = renderSetup();
+  else if (r.name === "pantry") root.innerHTML = renderPantry();
   else if (r.name === "list") root.innerHTML = renderList();
   else if (r.name === "prices") root.innerHTML = renderPrices();
   else if (r.name === "sources") root.innerHTML = renderSources();
-  root.innerHTML += `<p class="foot-note"><a href="#/sources">${tr("navSources")}</a> · <a href="https://github.com/AOE-Team-account/Apothecary-Kittchen/issues/new/choose" target="_blank" rel="noopener">${tr("reportError")}</a></p>`;
+  root.innerHTML += `<div class="foot-links">
+    <a class="foot-pill" href="#/sources">${pawSvg()}<span>${tr("navSources")}</span></a>
+    <a class="foot-pill" href="https://github.com/AOE-Team-account/Apothecary-Kittchen/issues" target="_blank" rel="noopener">${pawSvg()}<span>${tr("reportError")}</span></a>
+  </div>`;
   bind();
+}
+
+// Little paw print for the footer pills (round 7): drawn, not a font glyph.
+function pawSvg() {
+  return `<svg class="paw" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="12" cy="16" rx="4.9" ry="4"/><circle cx="4.6" cy="11.4" r="2.1"/><circle cx="8.4" cy="7.2" r="2.3"/><circle cx="13.4" cy="6.4" r="2.3"/><circle cx="18" cy="8.6" r="2.2"/></svg>`;
 }
 
 // Sources & licences page (round 6 legal pass; replaces the old
@@ -259,10 +328,6 @@ function renderSources() {
     <h3>${tr("tcmTitle")}</h3>
     <div class="disclaimer">${tr("disclaimer")}</div>
     <div class="disclaimer">${tr("safetyNotice")}</div>
-    <div class="disclaimer">${tr("dietNotice")}</div>
-    <h3>${tr("privacyTitle")}</h3>
-    <div class="disclaimer">${tr("privacyNotice")} <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">${tr("privacyHostLink")}</a></div>
-    <p class="source-line"><a href="https://github.com/AOE-Team-account/Apothecary-Kittchen/issues/new/choose" target="_blank" rel="noopener">${tr("reportError")}</a></p>
   </div>`;
 }
 
@@ -288,21 +353,30 @@ function curatedSafety(r) {
   if (/raw (egg|eggs|yolk|yolks)\b/.test(steps) || name.includes("tamago kake")) codes.push("raw-egg");
   if (/raw (fish|salmon|tuna|sea bream|mackerel|seafood|snapper|yellowtail)\b/.test(steps + " " + name)
       || name.includes("sashimi") || name.includes("crudo")) codes.push("raw-fish");
+  // Round 8 rulings fix: alcohol caution widened to food dishes too —
+  // same ALCOHOL_IDS rule as the library bundle (legal_overrides.py).
+  if ((r.ingredients || []).some(i => CURATED_ALCOHOL_IDS.has(i.id))) codes.push("alcohol");
   return codes;
 }
+
+const CURATED_ALCOHOL_IDS = new Set(["absinthe", "aguardiente", "amaro", "angosturabitters", "aperol", "applebrandy", "apricotbrandy", "bananaliqueur", "beer", "benedictine", "blackberryliqueur", "bluecuracao", "bourbon", "brandy", "cachaca", "campari", "champagne", "chartreuse", "cherryliqueur", "chocolatebitters", "cider", "coconutrum", "coffeeliqueur", "cognac", "cremedeviolette", "darkrum", "demerararum", "dryvermouth", "elderflowerliqueur", "fernet", "gin", "grandmarnier", "maraschinoliqueur", "marsala", "melonliqueur", "mezcal", "orangebitters", "overproofrum", "palmwine", "passionfruitliqueur", "peachschnapps", "peychaudbitters", "peychaudsbitters", "pisco", "portwine", "prosecco", "rakia", "raspberryliqueur", "redwine", "ricewine", "ricewineyeast", "rum", "ryewhiskey", "sake", "scotchwhisky", "shaoxingwine", "sherry", "sparklingwine", "stout", "sweetvermouth", "tequila", "triplesec", "vodka", "whiskey", "whiterum", "whitewine", "wine", "yellowchartreuse"]);
 
 function renderMast() {
   return `<img class="mascot-img" src="./img/fox-full@2x.png" alt="包包 Baobao, the Bun Fox">
     <div class="sign">
-      <h1 class="shop-name">${tr("shopName")}</h1>
-      <div class="shop-name-en">${tr("shopNameEn")}</div>
-      <p class="tagline">${tr("tagline")}</p>
+      <img class="sign-logo" src="./img/logo-full.png" alt="麻薯 Mochi, the kitten chef">
+      <div class="sign-text">
+        <h1 class="shop-name">${tr("shopName")}</h1>
+        <div class="shop-name-en">${tr("shopNameEn")}</div>
+        <p class="tagline">${tr("tagline")}</p>
+      </div>
     </div>`;
 }
 
 function renderShelf(page) {
   const a = (href, key, mark, label) => `<a href="${href}" class="${page===key?"active":""}"><img class="nav-mark" src="./img/nav-${mark}.svg" alt="">${label}</a>`;
   return `<nav class="nav">
+      <a href="#/" class="brand ${page==="home"?"active":""}" aria-label="${escapeAttr(tr("shopNameEn"))}"><img class="brand-logo" src="./img/logo-small.svg" alt=""></a>
       ${a("#/", "home", "shop", tr("navHome"))}
       ${a("#/library", "library", "library", tr("navLibrary"))}
       ${a("#/plan", "plan", "ledger", tr("navPlan"))}
@@ -401,6 +475,7 @@ function renderRecipe(id) {
         <h1 class="zh-title">${txt(r.name)}</h1>
         <p class="muted">${r.nativeName ? r.nativeName + " · " : ""}${tr("cuisine."+r.cuisine)} · ${r.servings || "?"} ${tr("servings")} · ${time} ${tr("minutes")}</p>
         <p>${txt(r.summary)}</p>
+        ${r.taste ? `<div class="badge-row"><span class="badge">${tr("tasteLabel")}: ${tr("tastes." + r.taste)}</span></div>` : ""}
         <div class="macros">
           <div class="macro"><b>${n.calories ?? "—"}</b><span>${tr("calories")} · ${tr("perServing")}</span></div>
           <div class="macro"><b>${n.protein ?? "—"}g</b><span>${tr("protein")}</span></div>
@@ -434,26 +509,44 @@ function renderRecipe(id) {
       ${tcm.caution ? `<p><strong>!</strong> ${txt(tcm.caution)}</p>` : ""}
       <div class="disclaimer">${tr("disclaimer")}</div>
       <div class="disclaimer">${tr("safetyNotice")}</div>
-      <div class="disclaimer">${tr("dietNotice")}</div>
     </aside>
   </div>`;
 }
 
+function planIsEmpty() {
+  return DAY_KEYS.every(d => SLOT_KEYS.every(s => !STATE.plan[d]?.[s]));
+}
+
 function renderPlan() {
+  // Library slot names come from the index; make sure it is on its way.
+  if (!STATE.libIndex && !STATE.libLoading) loadLibIndex();
   const slots = SLOT_KEYS;
   const head = `<tr><th></th>${DAY_KEYS.map((d,i)=>`<th>${tr("days")[i]}</th>`).join("")}</tr>`;
   const rows = slots.map(slot => {
     const cells = DAY_KEYS.map(day => {
-      const id = STATE.plan[day]?.[slot];
-      const r = id && recipeById(id);
-      if (r) return `<td><div class="slot"><strong>${txt(r.name)}</strong><br><button class="remove" data-clear="${day}:${slot}">×</button></div></td>`;
+      const v = STATE.plan[day]?.[slot];
+      if (v) return `<td><div class="slot"><a href="${slotHref(v)}"><strong>${escapeAttr(slotName(v))}</strong></a><br><button class="remove" data-open="${day}:${slot}" title="${tr("pickRecipe")}">✎</button><button class="remove" data-clear="${day}:${slot}">×</button></div></td>`;
       return `<td><div class="slot add-slot" data-open="${day}:${slot}">＋ ${tr("pickRecipe")}</div></td>`;
     }).join("");
     return `<tr><th>${tr(slot)}</th>${cells}</tr>`;
   }).join("");
+  const invite = (!STATE.setup && planIsEmpty()) ? `<div class="empty-ledger">
+      <h3>${tr("emptyLedgerTitle")}</h3>
+      <p>${tr("emptyLedgerText")}</p>
+      <a class="btn primary big" href="#/setup">${tr("startSetup")}</a>
+    </div>` : "";
+  const tools = STATE.setup ? `<div class="plan-tools">
+      <span class="muted">${tr("setupPeople")}: ${STATE.setup.people || 2} · ${tr("setupMeals")}: ${STATE.setup.meals || 3}</span>
+      <a class="btn" href="#/setup">${tr("setupRedo")}</a>
+      <a class="btn" href="#/pantry">${tr("pantryLink")}</a>
+      <button class="btn" id="resetWeek">${tr("resetWeek")}</button>
+    </div>
+    <p class="muted">${tr("planCustomise")}</p>
+    <div class="disclaimer">${tr("safetyNotice")}</div>` : "";
   return `<div class="panel">
     <img class="panel-chop" src="./img/shop-chop@2x.png" alt="">
     <h2 class="section-title">${tr("navPlan")} <small>ledger</small></h2>
+    ${invite}${tools}
     <div style="overflow:auto">
       <table class="ledger">${head}${rows}</table>
     </div>
@@ -462,6 +555,15 @@ function renderPlan() {
 }
 
 function renderList() {
+  // Library recipes in the plan need their chunks before the basket can
+  // count them; ask for any that are missing (the view re-renders on arrival).
+  if (STATE.libIndex) {
+    const wanted = new Set();
+    const collect = v => { const p = parseSlot(v); if (p && p.src === "lib") { const n = libChunkNoOf(p.id); if (n != null) wanted.add(n); } };
+    for (const day of DAY_KEYS) for (const slot of SLOT_KEYS) collect(STATE.plan[day]?.[slot]);
+    STATE.extraList.forEach(collect);
+    for (const n of wanted) if (!STATE.libChunks[n] && !STATE.libChunkLoading[n]) loadLibChunk(n);
+  }
   const groups = shoppingFromPlan();
   const keys = Object.keys(groups);
   if (!keys.length && !STATE.extraList.length) {
@@ -486,6 +588,7 @@ function renderList() {
   return `<div class="panel">
     <h2 class="section-title">${tr("navList")} <small>basket</small></h2>
     <p class="muted">${tr("shoppingFromPlan")}</p>
+    ${(STATE.pantry && STATE.pantry.length) ? `<p class="muted">${tr("basketPantryNote")} <a href="#/pantry">${tr("pantryLink")}</a></p>` : `<p class="muted"><a href="#/pantry">${tr("pantryLink")}</a></p>`}
     ${html}
     <div class="totals"><span>${tr("estimatedTotal")}</span><strong>¥ ${total.toFixed(1)}</strong><img class="totals-chop" src="./img/shop-chop@2x.png" alt=""></div>
     <p class="source-line">${tr("placeholderPrices")}</p>
@@ -498,7 +601,8 @@ function renderPrices() {
     const user = (ing.userPrices && (ing.userPrices[season] ?? ing.userPrices.all)) || {};
     const def = ing.defaultPrice;
     const shown = user.price ?? def;
-    return `<tr>
+    const blob = [ing.id, ing.name.en, ing.name["zh-Hans"], ing.name["zh-Hant"]].join(" ").toLowerCase();
+    return `<tr data-search="${escapeAttr(blob)}">
       <td>${txt(ing.name)}</td>
       <td>${unitText(ing.unit)}</td>
       <td>¥ ${def != null ? def : "—"}</td>
@@ -514,6 +618,7 @@ function renderPrices() {
     <div class="season-tabs">
       ${seasons.map(s => `<button class="btn ${season===s?"primary":""}" data-season="${s}">${tr("seasons."+s)}</button>`).join("")}
     </div>
+    <input id="priceQ" class="pantry-q" placeholder="${tr("pantrySearch")}" value="${escapeAttr(STATE.priceQ)}" />
     <div style="overflow:auto">
       <table class="price-table">
         <thead><tr><th></th><th>${tr("unit")}</th><th>${tr("defaultPrice")}</th><th>${tr("myPrice")}</th><th>${tr("min")}</th><th>${tr("max")}</th></tr></thead>
@@ -526,7 +631,9 @@ function renderPrices() {
 /* ---------------- The library (10k bundle) ----------------
    Bundle layout (generated by pipeline/build_library_bundle.py):
    data/library/index.json — light search index, rows are arrays:
-     [id, nameEn, nameZhHans, nameZhHant, cuisine, type, kcal|null, natureKey, chunkNo]
+     [id, nameEn, nameZhHans, nameZhHant, cuisine, type, kcal|null, natureKey, chunkNo, taste]
+     taste (sweep 5) is the derived bakery tag for bread-type rows
+     ("sweet" / "salty" / "neutral", "" for other types).
    data/library/chunk-NNN.json — { records: [full library records] }, ~250 per chunk.
    The index is fetched only when the library is first opened; a chunk is
    fetched only when one of its recipes is opened. */
@@ -553,7 +660,7 @@ async function loadLibIndex() {
   }
   STATE.libLoading = false;
   const r = route();
-  if (r.name === "library" || r.name === "lib") render();
+  if (["library", "lib", "plan", "list", "setup"].includes(r.name)) render();
 }
 
 async function loadLibChunk(no) {
@@ -567,7 +674,7 @@ async function loadLibChunk(no) {
     STATE.libChunks[no] = [];
   }
   STATE.libChunkLoading[no] = false;
-  if (route().name === "lib") render();
+  if (["lib", "plan", "list"].includes(route().name)) render();
 }
 
 function libItemName(it) {
@@ -581,6 +688,7 @@ function filteredLibrary() {
   return idx.items.filter(it => {
     if (STATE.libCuisine && it[4] !== STATE.libCuisine) return false;
     if (STATE.libType && it[5] !== STATE.libType) return false;
+    if (STATE.libType === "bread" && STATE.libTaste && it[9] !== STATE.libTaste) return false;
     if (STATE.libNature && it[7] !== STATE.libNature) return false;
     if (STATE.libMaxKcal && !(it[6] != null && it[6] <= Number(STATE.libMaxKcal))) return false;
     if (!q) return true;
@@ -600,6 +708,7 @@ function filteredCurated() {
   return STATE.recipes.filter(r => {
     if (STATE.libCuisine && r.cuisine !== STATE.libCuisine) return false;
     if (STATE.libType && r.category !== STATE.libType) return false;
+    if (STATE.libType === "bread" && STATE.libTaste && r.taste !== STATE.libTaste) return false;
     if (STATE.libNature && sealKey(r) !== STATE.libNature) return false;
     if (STATE.libMaxKcal && !(r.nutrition && r.nutrition.calories != null && r.nutrition.calories <= Number(STATE.libMaxKcal))) return false;
     const name = r.name || {};
@@ -686,6 +795,10 @@ function renderLibrary() {
         <option value="">${tr("allTypes")}</option>
         ${meta.types.map(c => `<option value="${escapeAttr(c)}" ${STATE.libType === c ? "selected" : ""}>${tr("types." + c) || c}</option>`).join("")}
       </select>
+      ${STATE.libType === "bread" ? `<select id="libTaste">
+        <option value="">${tr("allTastes")}</option>
+        ${["sweet", "salty", "neutral"].map(t => `<option value="${t}" ${STATE.libTaste === t ? "selected" : ""}>${tr("tastes." + t)}</option>`).join("")}
+      </select>` : ""}
       <select id="libKcal">
         <option value="">${tr("anyCalories")}</option>
         ${[200, 300, 400, 500, 600, 800].map(k => `<option value="${k}" ${String(STATE.libMaxKcal) === String(k) ? "selected" : ""}>≤ ${k} ${tr("kcal")}</option>`).join("")}
@@ -738,6 +851,11 @@ function renderLibRecipe(id) {
         <h1 class="zh-title">${escapeAttr(txt(r.name))}</h1>
         <p class="muted">${escapeAttr(cuisineLabel(r.cuisine))} · ${tr("types." + r.type) || r.type} · ${r.servings || "?"} ${tr("servings")}</p>
         ${kcal != null ? `<p><span class="kcal">${kcal} ${tr("kcal")} · ${tr("perServing")} (${tr("estimate")})</span></p>` : ""}
+        ${r.taste ? `<div class="badge-row"><span class="badge">${tr("tasteLabel")}: ${tr("tastes." + r.taste)}</span></div>` : ""}
+        <div class="toolbar">
+          <button class="btn primary" id="libAddPlan">${tr("addPlan")}</button>
+          <button class="btn" id="libAddList">${tr("addList")}</button>
+        </div>
         <h2>${tr("ingredients")}</h2>
         <ul class="ing-list">${ings}</ul>
         <h2>${tr("steps")}</h2>
@@ -760,17 +878,203 @@ function renderLibRecipe(id) {
       ${tcm.caution ? `<p><strong>!</strong> ${escapeAttr(txt(tcm.caution))}</p>` : ""}
       <div class="disclaimer">${tr("disclaimer")}</div>
       <div class="disclaimer">${tr("safetyNotice")}</div>
-      <div class="disclaimer">${tr("dietNotice")}</div>
     </aside>
   </div>`;
 }
 
+// Round 7 picker: one search over BOTH shelves — the curated counter and
+// the whole library index — so any day can be customised with any recipe.
+function pickerResults() {
+  const q = STATE.pickerQ.trim().toLowerCase();
+  const out = [];
+  for (const r of STATE.recipes) {
+    if (out.length >= 80) break;
+    const blob = [r.name.en, r.name["zh-Hans"], r.name["zh-Hant"], r.id].join(" ").toLowerCase();
+    if (!q || blob.includes(q)) out.push({ v: r.id, label: txt(r.name), tag: tr("curatedTag") });
+  }
+  if (STATE.libIndex) {
+    for (const it of STATE.libIndex.items) {
+      if (out.length >= 80) break;
+      const hit = it[1].toLowerCase().includes(q) || it[2].includes(q) || it[3].includes(q) || it[0].includes(q);
+      if (hit && (q || out.length < 40)) out.push({ v: "lib:" + it[0], label: libItemName(it), tag: tr("planFromLibrary") });
+    }
+  }
+  return out;
+}
+
+function pickerResultsHtml() {
+  const res = pickerResults();
+  if (!res.length) return `<span class="muted">${tr("emptyLibrary")}</span>`;
+  return res.map(o =>
+    `<button class="btn pick-btn" data-pick="${escapeAttr(o.v)}">${escapeAttr(o.label)} <span class="pick-tag">${escapeAttr(o.tag)}</span></button>`).join(" ");
+}
+
 function renderPicker() {
-  const opts = STATE.recipes.map(r => `<button class="btn" data-pick="${r.id}">${txt(r.name)}</button>`).join(" ");
-  return `<div class="picker" id="picker"><div class="box"><h3>${tr("pickRecipe")}</h3><div class="chips" style="margin-top:10px">${opts}</div></div></div>`;
+  return `<div class="picker" id="picker"><div class="box"><h3>${tr("pickRecipe")}</h3>
+    <input id="pickerQ" class="picker-q" placeholder="${tr("planSearchPh")}" value="${escapeAttr(STATE.pickerQ)}" />
+    <div class="chips" id="pickerResults" style="margin-top:10px">${pickerResultsHtml()}</div></div></div>`;
+}
+
+// ---------- Round 7: first-launch setup, pantry shelf, plan drafting -----
+
+// Foods a newcomer might want kept out of the week. `ids` match recipe
+// ingredient ids exactly (the generated week is filtered on them for the
+// curated shelf, and on `words` in recipe names for the library shelf,
+// whose ingredient lists are not loaded at setup time).
+const AVOID_OPTIONS = [
+  { key: "peanut", ids: ["peanut", "peanutbutter", "peanutoil"], words: ["peanut", "花生"] },
+  { key: "shrimp", ids: ["shrimp", "driedshrimp", "shrimppaste", "prawn", "prawns"], words: ["shrimp", "prawn", "虾", "蝦"] },
+  { key: "crab", ids: ["crab", "crabmeat"], words: ["crab", "蟹"] },
+  { key: "pork", ids: ["pork", "ham", "bacon", "lard", "sausage", "porkbelly", "porkribs", "porkmince", "porkshoulder", "porkloin", "chinesesausage"], words: ["pork", "ham", "bacon", "猪", "豬", "火腿"] },
+  { key: "beef", ids: ["beef", "veal", "oxtail", "beefmince", "beefstock"], words: ["beef", "veal", "牛"] },
+  { key: "lamb", ids: ["lamb", "mutton", "goat", "lambmince"], words: ["lamb", "mutton", "goat", "羊"] },
+  { key: "chicken", ids: ["chicken", "chickenbreast", "chickenthighs", "chickenwings", "chickenstock", "chickenbroth"], words: ["chicken", "鸡", "雞"] },
+  { key: "egg", ids: ["egg", "eggyolk", "eggwhite", "quaileggs", "centuryegg", "saltedegg", "duckegg"], words: [" egg", "eggs", "蛋"] },
+  { key: "dairy", ids: ["milk", "cheese", "butter", "cream", "yogurt", "yoghurt", "condensedmilk", "evaporatedmilk", "mozzarella", "parmesan", "cheddar", "mascarpone", "ricotta", "sourcream", "doublecream", "whippingcream"], words: ["milk", "cheese", "butter", "cream", "奶", "芝士", "起司", "酪"] },
+  { key: "soy", ids: ["tofu", "tofu-firm", "tofu-soft", "soymilk", "tempeh", "edamame", "beancurd", "miso", "tofu skin"], words: ["tofu", "豆腐", "豆奶", "豆浆", "豆漿"] },
+  { key: "gluten", ids: ["flour", "wheatflour", "breadflour", "selfraisingflour", "wholemealflour", "wheat", "barley", "semolina", "couscous"], words: ["flour", "面粉", "麵粉", "小麦", "小麥"] },
+  { key: "sesame", ids: ["sesame", "sesameseeds", "sesameoil", "sesamepaste", "tahini"], words: ["sesame", "芝麻"] },
+  { key: "alcohol", ids: ["wine", "whitewine", "redwine", "shaoxingwine", "mirin", "sake", "beer", "rum", "darkrum", "whiterum", "vodka", "gin", "whisky", "whiskey", "bourbon", "tequila", "brandy", "cognac", "liqueur", "champagne", "sparklingwine", "prosecco", "cookingwine", "ricewine"], words: ["wine", "beer", "vodka", "whisky", "whiskey", "bourbon", "tequila", "sake", "酒"] },
+  { key: "cilantro", ids: ["cilantro", "coriander", "corianderleaf"], words: ["cilantro", "coriander", "香菜", "芫荽"] },
+  { key: "chilli", ids: ["chilli", "chili", "chillies", "chilipowder", "chiliflakes", "chilliflakes", "driedchillies", "freshchilli", "sichuanpepper", "pepperflakes", "jalapeno", "habanero", "birdseyechilli", "chillisauce", "chilisauce", "sriracha"], words: ["chilli", "chili", "辣椒"] }
+];
+
+function avoidOptionLabel(opt) {
+  const cat = ingById(opt.ids[0]);
+  return cat ? txt(cat.name) : opt.key;
+}
+
+function setupDraft() {
+  if (!STATE.setupDraft) {
+    const s = STATE.setup || {};
+    STATE.setupDraft = {
+      likesCuisines: [...(s.likesCuisines || [])],
+      likesTypes: [...(s.likesTypes || [])],
+      avoid: [...(s.avoid || [])],
+      meals: s.meals || 3,
+      people: s.people || 2
+    };
+  }
+  return STATE.setupDraft;
+}
+
+function renderSetup() {
+  if (!STATE.libIndex && !STATE.libLoading) loadLibIndex();
+  const d = setupDraft();
+  const cuisines = [...new Set(STATE.recipes.map(r => r.cuisine))];
+  if (STATE.libIndex) for (const c of Object.keys(STATE.libIndex.cuisines || {})) if (!cuisines.includes(c)) cuisines.push(c);
+  const cuisineChips = cuisines.map(c =>
+    `<button class="chip ${d.likesCuisines.includes(c) ? "active" : ""}" data-like-cuisine="${c}">${cuisineLabel(c)}</button>`).join(" ");
+  const typeChips = ["breakfast", "main", "soup", "salad", "side", "bread", "dessert", "drink"].map(t =>
+    `<button class="chip ${d.likesTypes.includes(t) ? "active" : ""}" data-like-type="${t}">${tr("types." + t)}</button>`).join(" ");
+  const avoidChips = AVOID_OPTIONS.map(o =>
+    `<button class="chip ${d.avoid.includes(o.key) ? "active" : ""}" data-avoid="${o.key}">${escapeAttr(avoidOptionLabel(o))}</button>`).join(" ");
+  const mealBtns = [1, 2, 3, 4].map(n =>
+    `<button class="chip ${d.meals === n ? "active" : ""}" data-meals="${n}">${n}</button>`).join(" ");
+  return `<div class="panel setup-panel">
+    <img class="panel-chop" src="./img/shop-chop@2x.png" alt="">
+    <h2 class="section-title">${tr("setupTitle")}</h2>
+    <p>${tr("setupIntro")}</p>
+    <h3>${tr("setupLikes")}</h3>
+    <p class="muted">${tr("likesHint")}</p>
+    <div class="chips">${cuisineChips}</div>
+    <div class="chips">${typeChips}</div>
+    <h3>${tr("setupAvoid")}</h3>
+    <p class="muted">${tr("avoidHint")}</p>
+    <div class="chips">${avoidChips}</div>
+    <h3>${tr("setupMeals")}</h3>
+    <div class="chips">${mealBtns}</div>
+    <h3>${tr("setupPeople")}</h3>
+    <div class="people-row">
+      <button class="btn" id="peopleMinus">−</button>
+      <strong id="peopleCount">${d.people}</strong>
+      <button class="btn" id="peoplePlus">＋</button>
+    </div>
+    <div class="setup-actions">
+      <button class="btn primary big" id="setupGo">${tr("setupGenerate")}</button>
+      <button class="btn linklike" id="setupSkip">${tr("setupSkip")}</button>
+    </div>
+    <p class="muted">${tr("setupSavedNote")}</p>
+    <div class="disclaimer">${tr("safetyNotice")}<br>${tr("disclaimer")}</div>
+  </div>`;
+}
+
+const MEAL_SLOTS = { 1: ["dinner"], 2: ["lunch", "dinner"], 3: ["breakfast", "lunch", "dinner"], 4: ["breakfast", "lunch", "dinner", "prep"] };
+
+function slotTypesFor(slot) {
+  if (slot === "breakfast") return ["breakfast", "bread", "drink"];
+  if (slot === "prep") return ["main", "bread", "soup"];
+  return ["main", "soup", "salad", "side"];
+}
+
+function draftWeek() {
+  const d = setupDraft();
+  const avoidIds = new Set();
+  const avoidWords = [];
+  for (const key of d.avoid) {
+    const opt = AVOID_OPTIONS.find(o => o.key === key);
+    if (!opt) continue;
+    opt.ids.forEach(i => avoidIds.add(i));
+    avoidWords.push(...opt.words);
+  }
+  if (d.avoid.includes("gluten")) {
+    for (const ing of STATE.ingredients) if (ing.id.includes("flour")) avoidIds.add(ing.id);
+  }
+  const cur = STATE.recipes
+    .filter(r => !(r.ingredients || []).some(i => avoidIds.has(i.id)))
+    .map(r => ({ v: r.id, cuisine: r.cuisine, type: r.category }));
+  const lib = (STATE.libIndex ? STATE.libIndex.items : [])
+    .filter(it => !avoidWords.some(w => (it[1] + " " + it[2] + " " + it[3] + " " + it[0]).toLowerCase().includes(w)))
+    .map(it => ({ v: "lib:" + it[0], cuisine: it[4], type: it[5] }));
+  const pool = cur.concat(lib);
+  const liked = pool.filter(p =>
+    (!d.likesCuisines.length || d.likesCuisines.includes(p.cuisine)) &&
+    (!d.likesTypes.length || d.likesTypes.includes(p.type)));
+  const active = MEAL_SLOTS[d.meals] || MEAL_SLOTS[3];
+  const plan = {};
+  const usedSet = new Set();
+  for (const day of DAY_KEYS) {
+    plan[day] = { breakfast: null, lunch: null, dinner: null, prep: null };
+    for (const slot of SLOT_KEYS) {
+      if (!active.includes(slot)) continue;
+      const types = slotTypesFor(slot);
+      let cand = (liked.length ? liked : pool).filter(p => types.includes(p.type) && !usedSet.has(p.v));
+      if (!cand.length) cand = pool.filter(p => types.includes(p.type) && !usedSet.has(p.v));
+      if (!cand.length) cand = pool.filter(p => !usedSet.has(p.v));
+      if (!cand.length) cand = pool;
+      const pick = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
+      plan[day][slot] = pick ? pick.v : null;
+      if (pick) usedSet.add(pick.v);
+    }
+  }
+  return plan;
+}
+
+function renderPantry() {
+  const pantry = new Set(STATE.pantry || []);
+  const aisles = ["produce", "meat", "dairy", "pantry", "bakery"];
+  const sections = aisles.map(a => {
+    const items = STATE.ingredients.filter(i => (i.aisle || "produce") === a);
+    if (!items.length) return "";
+    const lis = items.map(ing => {
+      const blob = [ing.id, ing.name.en, ing.name["zh-Hans"], ing.name["zh-Hant"]].join(" ").toLowerCase();
+      return `<label class="pantry-item" data-search="${escapeAttr(blob)}"><input type="checkbox" data-pantry="${ing.id}" ${pantry.has(ing.id) ? "checked" : ""}> ${escapeAttr(txt(ing.name))}</label>`;
+    }).join("");
+    return `<h3>${tr("aisles." + a)}</h3><div class="pantry-grid">${lis}</div>`;
+  }).join("");
+  return `<div class="panel">
+    <img class="panel-chop" src="./img/shop-chop@2x.png" alt="">
+    <h2 class="section-title">${tr("pantryTitle")}</h2>
+    <p>${tr("pantryIntro")}</p>
+    <input id="pantryQ" class="pantry-q" placeholder="${tr("pantrySearch")}" value="${escapeAttr(STATE.pantryQ)}" />
+    ${sections}
+  </div>`;
 }
 
 function aisleOf(id, name) {
+  // Round 7: the expanded catalogue carries an explicit aisle per item.
+  const cat = ingById(id);
+  if (cat && cat.aisle) return cat.aisle;
   const n = (name || id || "").toLowerCase();
   if (/pork|beef|chicken|lamb|fish|shrimp|prawn|wing|duck|turkey|bacon/.test(n+id)) return "meat";
   if (/milk|egg|cheese|butter|yogurt|cream/.test(n+id)) return "dairy";
@@ -789,22 +1093,31 @@ function shoppingFromPlan() {
     }
   }
   for (const id of STATE.extraList) used.push(id);
+  // Round 7: quantities scale to the table size from the setup (recipe
+  // servings -> people served). Without a setup the old 1:1 behaviour
+  // stands. Items ticked on the pantry shelf are left out entirely.
+  const people = STATE.setup && STATE.setup.people ? Number(STATE.setup.people) : null;
+  const pantry = new Set(STATE.pantry || []);
   const bag = new Map();
   for (const id of used) {
-    const r = recipeById(id);
+    const r = slotRecipe(id);
     if (!r) continue;
+    const scale = people && r.servings ? people / r.servings : 1;
     for (const ing of r.ingredients || []) {
+      const sid = shopIdFor(ing.id);
+      if (pantry.has(sid) || pantry.has(ing.id)) continue;
       const key = ing.id;
-      // Basket lines carry the catalog name, so the same food reads the same
-      // in the basket as in the price book, whichever recipe it came from.
-      const cat = ingById(ing.id);
+      // Basket lines carry the shop item's name, so the same food reads the
+      // same in the basket as in the price book, whichever recipe it came
+      // from (egg yolk is bought as whole eggs, lemon zest as lemons).
+      const cat = shopItemFor(ing.id);
       const displayName = cat ? txt(cat.name) : txt(ing.name);
-      const prev = bag.get(key) || { key, id: ing.id, amount: 0, unit: "", toTaste: false, names: displayName, nameKey: displayName };
+      const prev = bag.get(key) || { key, id: ing.id, shopId: sid, amount: 0, unit: "", toTaste: false, names: displayName, nameKey: displayName };
       // To-taste amounts carry no number: they flag the line instead of
       // summing in as 0 with a raw "toTaste" unit (fix 8).
       if (ing.unit === "toTaste") prev.toTaste = true;
       else {
-        prev.amount += Number(ing.quantity) || 0;
+        prev.amount += (Number(ing.quantity) || 0) * scale;
         if (!prev.unit) prev.unit = ing.unit;
       }
       bag.set(key, prev);
@@ -812,11 +1125,12 @@ function shoppingFromPlan() {
   }
   const groups = {};
   for (const item of bag.values()) {
-    const ing = ingById(item.id);
+    item.amount = Math.round(item.amount * 10) / 10;
+    const ing = shopItemFor(item.id);
     const priceInfo = priceFor(ing, item.amount, item.unit);
     item.price = priceInfo.price;
     item.priceKind = priceInfo.kind;
-    const aisle = aisleOf(item.id, item.names);
+    const aisle = aisleOf(item.shopId || item.id, item.names);
     const label = tr("aisles."+aisle) || aisle;
     (groups[label] = groups[label] || []).push(item);
   }
@@ -850,7 +1164,16 @@ function bind() {
   const libCuisine = document.getElementById("libCuisine");
   if (libCuisine) libCuisine.onchange = ev => { STATE.libCuisine = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
   const libType = document.getElementById("libType");
-  if (libType) libType.onchange = ev => { STATE.libType = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
+  if (libType) libType.onchange = ev => {
+    const wasBread = STATE.libType === "bread";
+    STATE.libType = ev.target.value; STATE.libLimit = 120;
+    if (STATE.libType !== "bread") STATE.libTaste = "";
+    // The taste select exists only in the bread view, so entering or
+    // leaving that view needs a full render; otherwise refresh results.
+    if ((STATE.libType === "bread") !== wasBread) render(); else updateLibResults();
+  };
+  const libTaste = document.getElementById("libTaste");
+  if (libTaste) libTaste.onchange = ev => { STATE.libTaste = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
   const libKcal = document.getElementById("libKcal");
   if (libKcal) libKcal.onchange = ev => { STATE.libMaxKcal = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
   document.querySelectorAll("[data-libnature]").forEach(btn => btn.onclick = () => {
@@ -897,17 +1220,97 @@ function bind() {
     STATE.picker = { day, slot };
     document.getElementById("picker").classList.add("open");
   });
-  const picker = document.getElementById("picker");
-  if (picker) {
-    picker.onclick = ev => { if (ev.target.id === "picker") picker.classList.remove("open"); };
-    picker.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
+  const bindPickButtons = scope => {
+    scope.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
       if (!STATE.picker) return;
       STATE.plan[STATE.picker.day][STATE.picker.slot] = btn.dataset.pick;
       await kvSet("plan", STATE.plan);
       STATE.picker = null;
+      STATE.pickerQ = "";
       render();
     });
+  };
+  const picker = document.getElementById("picker");
+  if (picker) {
+    picker.onclick = ev => { if (ev.target.id === "picker") picker.classList.remove("open"); };
+    bindPickButtons(picker);
+    const pickerQ = document.getElementById("pickerQ");
+    if (pickerQ) pickerQ.oninput = ev => {
+      STATE.pickerQ = ev.target.value;
+      const box = document.getElementById("pickerResults");
+      if (box) { box.innerHTML = pickerResultsHtml(); bindPickButtons(box); }
+    };
   }
+  const libAddPlan = document.getElementById("libAddPlan");
+  if (libAddPlan) libAddPlan.onclick = () => openPicker("lib:" + route().id);
+  const libAddList = document.getElementById("libAddList");
+  if (libAddList) libAddList.onclick = async () => {
+    const v = "lib:" + route().id;
+    if (!STATE.extraList.includes(v)) STATE.extraList.push(v);
+    await kvSet("extraList", STATE.extraList);
+    location.hash = "#/list";
+  };
+  const resetWeek = document.getElementById("resetWeek");
+  if (resetWeek) resetWeek.onclick = async () => {
+    for (const d of DAY_KEYS) STATE.plan[d] = { breakfast: null, lunch: null, dinner: null, prep: null };
+    await kvSet("plan", STATE.plan);
+    render();
+  };
+  // ---- Round 7 setup page ----
+  const toggleDraft = (listName, value, btn) => {
+    const d = setupDraft();
+    const i = d[listName].indexOf(value);
+    if (i >= 0) d[listName].splice(i, 1); else d[listName].push(value);
+    btn.classList.toggle("active");
+  };
+  document.querySelectorAll("[data-like-cuisine]").forEach(btn => btn.onclick = () => toggleDraft("likesCuisines", btn.dataset.likeCuisine, btn));
+  document.querySelectorAll("[data-like-type]").forEach(btn => btn.onclick = () => toggleDraft("likesTypes", btn.dataset.likeType, btn));
+  document.querySelectorAll("[data-avoid]").forEach(btn => btn.onclick = () => toggleDraft("avoid", btn.dataset.avoid, btn));
+  document.querySelectorAll("[data-meals]").forEach(btn => btn.onclick = () => { setupDraft().meals = Number(btn.dataset.meals); render(); });
+  const peopleMinus = document.getElementById("peopleMinus");
+  if (peopleMinus) peopleMinus.onclick = () => { const d = setupDraft(); d.people = Math.max(1, d.people - 1); document.getElementById("peopleCount").textContent = d.people; };
+  const peoplePlus = document.getElementById("peoplePlus");
+  if (peoplePlus) peoplePlus.onclick = () => { const d = setupDraft(); d.people = Math.min(10, d.people + 1); document.getElementById("peopleCount").textContent = d.people; };
+  const setupGo = document.getElementById("setupGo");
+  if (setupGo) setupGo.onclick = async () => {
+    const d = setupDraft();
+    STATE.setup = { likesCuisines: d.likesCuisines, likesTypes: d.likesTypes, avoid: d.avoid, meals: d.meals, people: d.people };
+    STATE.plan = draftWeek();
+    STATE.setupDraft = null;
+    await kvSet("setup", STATE.setup);
+    await kvSet("plan", STATE.plan);
+    location.hash = "#/plan";
+  };
+  const setupSkip = document.getElementById("setupSkip");
+  if (setupSkip) setupSkip.onclick = async () => {
+    STATE.setup = { skipped: true, likesCuisines: [], likesTypes: [], avoid: [], meals: 3, people: 2 };
+    STATE.setupDraft = null;
+    await kvSet("setup", STATE.setup);
+    location.hash = "#/plan";
+  };
+  // ---- Round 7 pantry shelf ----
+  document.querySelectorAll("[data-pantry]").forEach(box => box.onchange = async () => {
+    const id = box.dataset.pantry;
+    if (box.checked) { if (!STATE.pantry.includes(id)) STATE.pantry.push(id); }
+    else STATE.pantry = STATE.pantry.filter(x => x !== id);
+    await kvSet("pantry", STATE.pantry);
+  });
+  const pantryQ = document.getElementById("pantryQ");
+  if (pantryQ) pantryQ.oninput = ev => {
+    STATE.pantryQ = ev.target.value;
+    const q = STATE.pantryQ.trim().toLowerCase();
+    document.querySelectorAll(".pantry-item").forEach(el => {
+      el.style.display = (!q || (el.dataset.search || "").includes(q)) ? "" : "none";
+    });
+  };
+  const priceQ = document.getElementById("priceQ");
+  if (priceQ) priceQ.oninput = ev => {
+    STATE.priceQ = ev.target.value;
+    const q = STATE.priceQ.trim().toLowerCase();
+    document.querySelectorAll(".price-table tbody tr").forEach(row => {
+      row.style.display = (!q || (row.dataset.search || "").includes(q)) ? "" : "none";
+    });
+  };
   document.querySelectorAll("[data-check]").forEach(box => box.onchange = async () => {
     const key = box.dataset.check;
     if (box.checked) { if (!STATE.checked.includes(key)) STATE.checked.push(key); }
