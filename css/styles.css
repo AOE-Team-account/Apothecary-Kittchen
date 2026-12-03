@@ -618,7 +618,7 @@ body.lang-zh-Hant .nature-text { font-family: var(--font-zh-trad); }
   text-align: center;
   letter-spacing: 0.08em;
 }
-.ledger td { height: 88px; }
+.ledger td { min-height: 88px; }
 .slot {
   min-height: 70px;
   border-radius: 8px;
@@ -632,6 +632,20 @@ body.lang-zh-Hant .nature-text { font-family: var(--font-zh-trad); }
   border: 0; background: none; cursor: pointer; color: var(--cinnabar);
 }
 .add-slot { font-size: 11px; color: var(--gold-deep); cursor: pointer; }
+/* Multi-dish meals: each dish in a slot gets its own row (name + its
+   own ×), and the add-another button sits under the stack. */
+.slot-dish {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 2px;
+}
+.slot-dish + .slot-dish { margin-top: 4px; }
+.slot-dish a { flex: 1 1 auto; min-width: 0; }
+.slot-dish button.remove { flex: none; font-size: 14px; line-height: 1.2; padding: 0 2px; }
+.slot-add {
+  display: block; width: 100%; margin-top: 6px; padding: 2px 0;
+  border: 0; background: none; cursor: pointer; text-align: left;
+  font-size: 11px; color: var(--gold-deep); font-family: inherit;
+}
+.slot-add:hover { text-decoration: underline; }
 
 /* shopping */
 .list-group { margin: 0 0 18px; }
@@ -838,7 +852,8 @@ img { max-width: 100%; }
   .card { min-height: 0; }
   .card h3 { font-size: 20px; }
   .ledger th, .ledger td { min-width: 92px; }
-  .ledger td { height: 76px; }
+  .ledger td { min-height: 76px; }
+  .slot-add { min-height: 44px; display: flex; align-items: center; }
   .price-table input { min-height: 40px; }
   .pref-box select { min-height: 44px; width: 100%; margin-top: 6px; }
   .shop-item { grid-template-columns: 24px 1fr auto; row-gap: 2px; }

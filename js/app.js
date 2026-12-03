@@ -63,7 +63,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     STATE.pantry = await kvGet("pantry", []);
     STATE.priceRef = await kvGet("priceRef", null);
     STATE.localPrices = await kvGet("localPrices", {});
-    STATE.plan = await kvGet("plan", defaultPlan());
+    // Multi-dish meals: slots hold lists now. Normalise whatever shape
+    // was saved (db v3 migrates in the upgrade transaction too) and
+    // write the new shape back once — lossless, no dish is dropped.
+    const savedPlan = await kvGet("plan", defaultPlan());
+    STATE.plan = normalizePlan(savedPlan);
+    if (JSON.stringify(STATE.plan) !== JSON.stringify(savedPlan)) await kvSet("plan", STATE.plan);
     STATE.favorites = await kvGet("favorites", []);
     STATE.extraList = await kvGet("extraList", []);
     STATE.checked = await kvGet("checked", []);
@@ -658,7 +663,7 @@ function renderRecipe(id) {
 }
 
 function planIsEmpty() {
-  return DAY_KEYS.every(d => SLOT_KEYS.every(s => !STATE.plan[d]?.[s]));
+  return DAY_KEYS.every(d => SLOT_KEYS.every(s => slotDishes(STATE.plan[d]?.[s]).length === 0));
 }
 
 function renderPlan() {
@@ -669,9 +674,14 @@ function renderPlan() {
   const head = `<tr><th></th>${DAY_KEYS.map((d,i)=>`<th>${tr("days")[i]}</th>`).join("")}</tr>`;
   const rows = slots.map(slot => {
     const cells = DAY_KEYS.map(day => {
-      const v = STATE.plan[day]?.[slot];
-      if (v) return `<td><div class="slot"><a href="${slotHref(v)}"><strong>${escapeAttr(slotName(v))}</strong></a><br><button class="remove" data-open="${day}:${slot}" title="${tr("pickRecipe")}">✎</button><button class="remove" data-clear="${day}:${slot}">×</button></div></td>`;
-      return `<td><div class="slot add-slot" data-open="${day}:${slot}">＋ ${tr("pickRecipe")}</div></td>`;
+      const dishes = slotDishes(STATE.plan[day]?.[slot]);
+      if (!dishes.length) return `<td><div class="slot add-slot" data-open="${day}:${slot}">＋ ${tr("pickRecipe")}</div></td>`;
+      // Multi-dish meals: every dish in the slot lists on its own row,
+      // removable on its own; the ＋ button adds ANOTHER dish to the
+      // same meal instead of replacing the one that is there.
+      const dishRows = dishes.map((v, i) =>
+        `<div class="slot-dish"><a href="${slotHref(v)}"><strong>${escapeAttr(slotName(v))}</strong></a><button class="remove" data-remove="${day}:${slot}:${i}" title="${tr("removeDish")}">×</button></div>`).join("");
+      return `<td><div class="slot">${dishRows}<button class="slot-add" data-open="${day}:${slot}">＋ ${tr("addAnotherDish")}</button></div></td>`;
     }).join("");
     return `<tr><th>${tr(slot)}</th>${cells}</tr>`;
   }).join("");
@@ -717,7 +727,7 @@ function renderList() {
   if (STATE.libIndex) {
     const wanted = new Set();
     const collect = v => { const p = parseSlot(v); if (p && p.src === "lib") { const n = libChunkNoOf(p.id); if (n != null) wanted.add(n); } };
-    for (const day of DAY_KEYS) for (const slot of SLOT_KEYS) collect(STATE.plan[day]?.[slot]);
+    for (const day of DAY_KEYS) for (const slot of SLOT_KEYS) slotDishes(STATE.plan[day]?.[slot]).forEach(collect);
     STATE.extraList.forEach(collect);
     for (const n of wanted) if (!STATE.libChunks[n] && !STATE.libChunkLoading[n]) loadLibChunk(n);
   }
@@ -1246,7 +1256,7 @@ function draftWeek() {
   const plan = {};
   const usedSet = new Set();
   for (const day of DAY_KEYS) {
-    plan[day] = { breakfast: null, lunch: null, dinner: null, prep: null };
+    plan[day] = { breakfast: [], lunch: [], dinner: [], prep: [] };
     for (const slot of SLOT_KEYS) {
       if (!active.includes(slot)) continue;
       const types = slotTypesFor(slot);
@@ -1255,7 +1265,9 @@ function draftWeek() {
       if (!cand.length) cand = pool.filter(p => !usedSet.has(p.v));
       if (!cand.length) cand = pool;
       const pick = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
-      plan[day][slot] = pick ? pick.v : null;
+      // The draft still writes one dish per meal — as a one-dish list,
+      // so the cook can add a soup or a side to any meal afterwards.
+      plan[day][slot] = pick ? [pick.v] : [];
       if (pick) usedSet.add(pick.v);
     }
   }
@@ -1300,8 +1312,10 @@ function shoppingFromPlan() {
   const used = [];
   for (const day of DAY_KEYS) {
     for (const slot of SLOT_KEYS) {
-      const id = STATE.plan[day]?.[slot];
-      if (id) used.push(id);
+      // Multi-dish meals: every dish in the slot counts, so the basket
+      // (and the ledger's week estimate) sum across the whole meal —
+      // the same ingredient in two dishes of one meal adds up below.
+      for (const id of slotDishes(STATE.plan[day]?.[slot])) used.push(id);
     }
   }
   for (const id of STATE.extraList) used.push(id);
@@ -1540,9 +1554,12 @@ function bind() {
     await kvSet("extraList", STATE.extraList);
     location.hash = "#/list";
   };
-  document.querySelectorAll("[data-clear]").forEach(btn => btn.onclick = async () => {
-    const [day, slot] = btn.dataset.clear.split(":");
-    STATE.plan[day][slot] = null;
+  document.querySelectorAll("[data-remove]").forEach(btn => btn.onclick = async () => {
+    const [day, slot, idx] = btn.dataset.remove.split(":");
+    const dishes = slotDishes(STATE.plan[day]?.[slot]);
+    dishes.splice(Number(idx), 1);
+    STATE.plan[day] = STATE.plan[day] || {};
+    STATE.plan[day][slot] = dishes;
     await kvSet("plan", STATE.plan);
     render();
   });
@@ -1554,7 +1571,13 @@ function bind() {
   const bindPickButtons = scope => {
     scope.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
       if (!STATE.picker) return;
-      STATE.plan[STATE.picker.day][STATE.picker.slot] = btn.dataset.pick;
+      // Multi-dish meals: picking APPENDS to the meal (a dish already
+      // in the slot is not doubled — same rule as the extra list).
+      const { day, slot } = STATE.picker;
+      STATE.plan[day] = STATE.plan[day] || {};
+      const dishes = slotDishes(STATE.plan[day][slot]);
+      if (!dishes.includes(btn.dataset.pick)) dishes.push(btn.dataset.pick);
+      STATE.plan[day][slot] = dishes;
       await kvSet("plan", STATE.plan);
       STATE.picker = null;
       STATE.pickerQ = "";
@@ -1583,7 +1606,7 @@ function bind() {
   };
   const resetWeek = document.getElementById("resetWeek");
   if (resetWeek) resetWeek.onclick = async () => {
-    for (const d of DAY_KEYS) STATE.plan[d] = { breakfast: null, lunch: null, dinner: null, prep: null };
+    for (const d of DAY_KEYS) STATE.plan[d] = { breakfast: [], lunch: [], dinner: [], prep: [] };
     await kvSet("plan", STATE.plan);
     render();
   };
@@ -1702,9 +1725,12 @@ function bind() {
 }
 
 async function openPicker(id) {
-  // Drop the chosen recipe into Monday lunch by default, then show the ledger.
-  STATE.plan.mon = STATE.plan.mon || { breakfast:null,lunch:null,dinner:null,prep:null };
-  STATE.plan.mon.lunch = id;
+  // Drop the chosen recipe into Monday lunch by default — appended to
+  // the meal, not over whatever is already there — then show the ledger.
+  STATE.plan.mon = STATE.plan.mon || { breakfast: [], lunch: [], dinner: [], prep: [] };
+  const dishes = slotDishes(STATE.plan.mon.lunch);
+  if (!dishes.includes(id)) dishes.push(id);
+  STATE.plan.mon.lunch = dishes;
   await kvSet("plan", STATE.plan);
   location.hash = "#/plan";
 }

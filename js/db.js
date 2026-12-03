@@ -1,5 +1,5 @@
 const DB_NAME = "apothecary-kitchen";
-const DB_VER = 2;
+const DB_VER = 3;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -13,6 +13,20 @@ function openDb() {
       // drop the stale merged row so it does not linger in the price book.
       if (ev.oldVersion >= 1 && ev.oldVersion < 2 && db.objectStoreNames.contains("ingredients")) {
         req.transaction.objectStore("ingredients").delete("tofu");
+      }
+      // v3 (multi-dish meals): a plan slot used to hold ONE recipe id (or
+      // null); it now holds a LIST of ids, so a meal can be a main + a
+      // soup + a side. Rewrite the saved plan in the upgrade transaction
+      // — lossless: every old id becomes a one-dish list, empty slots
+      // become empty lists, nothing is dropped. app.js also normalises
+      // on load, so a plan written in the old shape by any path is
+      // migrated the first time it is read.
+      if (ev.oldVersion >= 1 && ev.oldVersion < 3 && db.objectStoreNames.contains("kv")) {
+        const kv = req.transaction.objectStore("kv");
+        const get = kv.get("plan");
+        get.onsuccess = () => {
+          if (get.result !== undefined) kv.put(normalizePlan(get.result), "plan");
+        };
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -93,21 +107,43 @@ async function seedIfNeeded() {
   };
 }
 
+// Multi-dish meals: a plan slot holds a LIST of recipe ids (a plain id
+// is a curated recipe, "lib:<id>" a library one — see parseSlot in
+// app.js). slotDishes() reads ANY historical shape — a single id, null,
+// or a list — so old saved plans keep working even before they are
+// rewritten; normalizePlan() rewrites a whole plan to lists, losslessly.
+function slotDishes(v) {
+  if (Array.isArray(v)) return v.filter(x => typeof x === "string" && x);
+  if (typeof v === "string" && v) return [v];
+  return [];
+}
+
+function normalizePlan(plan) {
+  const out = {};
+  const src = plan && typeof plan === "object" ? plan : {};
+  for (const d of DAY_KEYS) {
+    out[d] = {};
+    const day = src[d] && typeof src[d] === "object" ? src[d] : {};
+    for (const s of SLOT_KEYS) out[d][s] = slotDishes(day[s]);
+  }
+  return out;
+}
+
 function emptyPlan() {
   const plan = {};
-  for (const d of DAY_KEYS) plan[d] = { breakfast: null, lunch: null, dinner: null, prep: null };
+  for (const d of DAY_KEYS) plan[d] = { breakfast: [], lunch: [], dinner: [], prep: [] };
   return plan;
 }
 
 function defaultPlan() {
   return {
-    mon: { breakfast: null, lunch: "mapo-tofu", dinner: "miso-soup", prep: null },
-    tue: { breakfast: null, lunch: "pho-bo", dinner: "goi-cuon", prep: null },
-    wed: { breakfast: null, lunch: "pad-thai", dinner: "tom-yum-goong", prep: "jiaozi" },
-    thu: { breakfast: null, lunch: "bibimbap", dinner: "kimchi-jjigae", prep: null },
-    fri: { breakfast: null, lunch: "tacos-al-pastor", dinner: "guacamole", prep: null },
-    sat: { breakfast: "croissant", lunch: "pizza-margherita", dinner: "tiramisu", prep: null },
-    sun: { breakfast: "suutei-tsai", lunch: "qingzheng-yu", dinner: "yangzhou-fried-rice", prep: null }
+    mon: { breakfast: [], lunch: ["mapo-tofu"], dinner: ["miso-soup"], prep: [] },
+    tue: { breakfast: [], lunch: ["pho-bo"], dinner: ["goi-cuon"], prep: [] },
+    wed: { breakfast: [], lunch: ["pad-thai"], dinner: ["tom-yum-goong"], prep: ["jiaozi"] },
+    thu: { breakfast: [], lunch: ["bibimbap"], dinner: ["kimchi-jjigae"], prep: [] },
+    fri: { breakfast: [], lunch: ["tacos-al-pastor"], dinner: ["guacamole"], prep: [] },
+    sat: { breakfast: ["croissant"], lunch: ["pizza-margherita"], dinner: ["tiramisu"], prep: [] },
+    sun: { breakfast: ["suutei-tsai"], lunch: ["qingzheng-yu"], dinner: ["yangzhou-fried-rice"], prep: [] }
   };
 }
 

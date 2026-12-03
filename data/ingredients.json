@@ -1,6 +1,6 @@
 {
  "meta": {
-  "count": 2959,
+  "count": 2962,
   "priceNote": "placeholder RMB"
  },
  "ingredients": [
@@ -42889,6 +42889,49 @@
    "userPrices": {},
    "aisle": "meat",
    "tcmEntry": "chicken"
+  },
+  {
+   "id": "aniseextract",
+   "name": {
+    "en": "Anise extract",
+    "zh-Hans": "茴香精",
+    "zh-Hant": "茴香精"
+   },
+   "unit": "ml",
+   "priceQty": 10,
+   "defaultPrice": 2.8,
+   "priceNote": "placeholder RMB, not live market data",
+   "userPrices": {},
+   "aisle": "pantry"
+  },
+  {
+   "id": "aquafaba",
+   "name": {
+    "en": "Aquafaba (chickpea liquid)",
+    "zh-Hans": "鹰嘴豆水",
+    "zh-Hant": "鷹嘴豆水"
+   },
+   "unit": "g",
+   "priceQty": 100,
+   "defaultPrice": 1.8,
+   "priceNote": "placeholder RMB, not live market data",
+   "userPrices": {},
+   "aisle": "pantry",
+   "tcmEntry": "water"
+  },
+  {
+   "id": "gumarabic",
+   "name": {
+    "en": "Gum arabic",
+    "zh-Hans": "阿拉伯胶",
+    "zh-Hant": "阿拉伯膠"
+   },
+   "unit": "g",
+   "priceQty": 100,
+   "defaultPrice": 1.1,
+   "priceNote": "placeholder RMB, not live market data",
+   "userPrices": {},
+   "aisle": "produce"
   }
  ],
  "shopMap": {
