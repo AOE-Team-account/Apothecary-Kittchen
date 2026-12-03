@@ -1,0 +1,212 @@
+{
+ "meta": {
+  "kind": "price-refs",
+  "generated": "2026-12-03",
+  "updated": "2026-12-03",
+  "baseBook": "data/ingredients.json — the shop's own price book (CNY)",
+  "fxSource": "x-rates.com historical exchange-rate table, 2026-12-01 (https://www.x-rates.com/historical/?from=CNY&amount=1&date=2026-12-01) (recorded; --offline run)",
+  "indexSource": "Numbeo, Groceries Index by Country 2026 (New York City = 100), https://www.numbeo.com/cost-of-living/rankings_by_country.jsp?title=2026&displayColumn=3",
+  "anchorSource": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there"
+ },
+ "currencies": {
+  "CNY": {
+   "symbol": "¥",
+   "cnyPerUnit": 1.0
+  },
+  "USD": {
+   "symbol": "$",
+   "cnyPerUnit": 6.660433
+  },
+  "CAD": {
+   "symbol": "$",
+   "cnyPerUnit": 4.663416
+  },
+  "TWD": {
+   "symbol": "NT$",
+   "cnyPerUnit": 0.202507
+  },
+  "HKD": {
+   "symbol": "HK$",
+   "cnyPerUnit": 0.850353
+  }
+ },
+ "countries": {
+  "CN": {
+   "currency": "CNY",
+   "groceriesIndex": 34.7,
+   "indexRatio": 1.0,
+   "storesAvailable": true
+  },
+  "US": {
+   "currency": "USD",
+   "groceriesIndex": 74.0,
+   "indexRatio": 2.1326,
+   "storesAvailable": true
+  },
+  "CA": {
+   "currency": "CAD",
+   "groceriesIndex": 69.6,
+   "indexRatio": 2.0058,
+   "storesAvailable": true
+  },
+  "TW": {
+   "currency": "TWD",
+   "groceriesIndex": 64.6,
+   "indexRatio": 1.8617,
+   "storesAvailable": true
+  },
+  "HK": {
+   "currency": "HKD",
+   "groceriesIndex": 75.1,
+   "indexRatio": 2.1643,
+   "storesAvailable": false
+  }
+ },
+ "stores": [
+  {
+   "id": "us-walmart",
+   "country": "US",
+   "factor": 1.0,
+   "factorBasis": "baseline",
+   "name": {
+    "en": "Walmart",
+    "zh-Hans": "沃尔玛",
+    "zh-Hant": "沃爾瑪"
+   }
+  },
+  {
+   "id": "us-costco",
+   "country": "US",
+   "factor": 0.786,
+   "factorBasis": "published",
+   "factorSource": "Consumer Reports / Strategic Resource Group supermarket price study (published Feb 2026; prices collected late summer 2025, six US metro areas): Costco averaged 21.4% below Walmart",
+   "name": {
+    "en": "Costco",
+    "zh-Hans": "好市多",
+    "zh-Hant": "好市多"
+   }
+  },
+  {
+   "id": "us-sams",
+   "country": "US",
+   "factor": 0.786,
+   "factorBasis": "assumption",
+   "factorSource": "Sam's Club was not priced in the Consumer Reports study; the warehouse-club factor is applied as a flagged assumption",
+   "name": {
+    "en": "Sam's Club",
+    "zh-Hans": "山姆会员商店",
+    "zh-Hant": "山姆會員商店"
+   }
+  },
+  {
+   "id": "ca-walmart",
+   "country": "CA",
+   "factor": 1.0,
+   "factorBasis": "baseline",
+   "name": {
+    "en": "Walmart",
+    "zh-Hans": "沃尔玛",
+    "zh-Hant": "沃爾瑪"
+   }
+  },
+  {
+   "id": "ca-superstore",
+   "country": "CA",
+   "factor": 1.15,
+   "factorBasis": "published",
+   "factorSource": "CartIQ tracked flyer baskets, same 20 staples, flyers of 2026-11-05 to 2026-12-02 (cartiq.ca/weekly/superstore-vs-walmart-canada): Superstore ~$131.57 vs Walmart ~$115.89 averaged across six Canadian regions; flyer prices, not shelf prices",
+   "name": {
+    "en": "Real Canadian Superstore",
+    "zh-Hans": "Real Canadian Superstore",
+    "zh-Hant": "Real Canadian Superstore"
+   }
+  },
+  {
+   "id": "ca-costco",
+   "country": "CA",
+   "factor": 0.786,
+   "factorBasis": "assumption",
+   "factorSource": "the Consumer Reports study priced US stores; its Costco factor is applied to Canada as a flagged assumption",
+   "name": {
+    "en": "Costco",
+    "zh-Hans": "好市多",
+    "zh-Hant": "好市多"
+   }
+  },
+  {
+   "id": "tw-daquanlian",
+   "country": "TW",
+   "factor": 1.0,
+   "factorBasis": "assumption",
+   "factorSource": "assumption — no published basket comparison found; neutral factor",
+   "name": {
+    "en": "DaQuanLian Mega PX Mart (formerly RT-Mart)",
+    "zh-Hans": "大全联（原大润发）",
+    "zh-Hant": "大全聯（原大潤發）"
+   }
+  },
+  {
+   "id": "cn-walmart",
+   "country": "CN",
+   "factor": 1.0,
+   "factorBasis": "baseline",
+   "name": {
+    "en": "Walmart",
+    "zh-Hans": "沃尔玛",
+    "zh-Hant": "沃爾瑪"
+   }
+  },
+  {
+   "id": "cn-darunfa",
+   "country": "CN",
+   "factor": 1.0,
+   "factorBasis": "assumption",
+   "factorSource": "assumption — no published basket comparison found; neutral factor",
+   "name": {
+    "en": "RT-Mart (Darunfa)",
+    "zh-Hans": "大润发",
+    "zh-Hant": "大潤發"
+   }
+  }
+ ],
+ "anchors": {
+  "us-walmart": {
+   "milk": {
+    "price": 0.056,
+    "sample": "whole milk $2.12 / gallon",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   },
+   "egg": {
+    "price": 0.1375,
+    "sample": "large eggs $1.65 / dozen",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   },
+   "butter": {
+    "price": 0.712,
+    "sample": "butter $3.23 / lb",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   },
+   "cheddar": {
+    "price": 0.7628,
+    "sample": "cheese $3.46 / lb",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   },
+   "chickenbreast": {
+    "price": 0.5666,
+    "sample": "boneless chicken breast $2.57 / lb",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   },
+   "potato": {
+    "price": 0.1852,
+    "sample": "potatoes $0.84 / lb",
+    "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
+    "sampled": "2026"
+   }
+  }
+ }
+}

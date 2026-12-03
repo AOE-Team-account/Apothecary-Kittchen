@@ -777,3 +777,86 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .setup-actions { display: flex; gap: 14px; align-items: center; margin: 22px 0 10px; flex-wrap: wrap; }
 .pantry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 14px; margin-bottom: 10px; }
 .pantry-item { display: flex; gap: 7px; align-items: center; padding: 3px 2px; font-size: 14.5px; cursor: pointer; }
+
+/* ---- Round 9: daily Recommended shelf, price references, mobile ---- */
+img { max-width: 100%; }
+.rec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 2px; }
+.rec-head h3 { margin: 0; font-size: 22px; color: var(--wood); }
+.rec-sub { margin: 0 0 10px; }
+.rec-grid { margin-bottom: 18px; }
+.card .safety-line { font-size: 12px; margin: 10px 0 0; }
+/* on grid cards the corner heart needs clear space below a caution */
+.grid .card .safety-line { margin-bottom: 26px; }
+.pref-box {
+  border: 1px dashed rgba(143, 109, 46, 0.55);
+  background: linear-gradient(180deg, #f7edd4, #efe0ba);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+}
+.pref-box label { font-weight: 600; margin-right: 8px; }
+.pref-box select { width: auto; max-width: 100%; min-height: 40px; }
+.pref-note { margin: 8px 0 0; }
+.prov { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.prov.published { background: var(--celadon-pale); color: #35543a; }
+.prov.estimate { background: #f3d9a4; color: #6b5320; }
+.week-total { margin: 0 0 12px; }
+.picker { z-index: 80; }
+
+/* Small screens (360-430 px): the wood shelf becomes a bottom bar, every
+   control reaches a 44 px touch target, cards go one-column, and the
+   wide tables keep their own horizontal scroll — the page itself never
+   scrolls sideways. */
+@media (max-width: 640px) {
+  .frame { padding: 10px 10px 118px; }
+  .panel { padding: 16px 14px; }
+  .panel::after { inset: 5px; }
+  .shelf {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    margin: 0;
+    border-radius: 0;
+    padding: 8px;
+    flex-wrap: nowrap;
+    box-shadow: 0 -8px 0 #2a1c14, 0 -14px 24px rgba(0, 0, 0, 0.35);
+  }
+  .nav { flex-wrap: nowrap; overflow-x: auto; flex: 1 1 auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { min-height: 44px; padding: 6px 12px; white-space: nowrap; align-items: center; }
+  .lang-switch { flex: none; }
+  .lang-switch button { min-height: 44px; min-width: 44px; }
+  .btn, .drawer, .chip { min-height: 44px; padding: 10px 14px; }
+  .fav { min-width: 44px; min-height: 44px; left: 4px; bottom: 2px; }
+  .slot button.remove { min-width: 44px; min-height: 44px; }
+  .search-row { flex-wrap: wrap; min-width: 0; }
+  .search-row input { flex: 1 1 100%; min-height: 44px; }
+  .search-row select { flex: 1 1 40%; width: auto; min-height: 44px; }
+  .search-row.lib-filters input { flex: 1 1 100%; }
+  .search-row.lib-filters select { flex: 1 1 40%; }
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
+  .card h3 { font-size: 20px; }
+  .ledger th, .ledger td { min-width: 92px; }
+  .ledger td { height: 76px; }
+  .price-table input { min-height: 40px; }
+  .pref-box select { min-height: 44px; width: 100%; margin-top: 6px; }
+  .shop-item { grid-template-columns: 24px 1fr auto; row-gap: 2px; }
+  .shop-item .kind { grid-column: 2; }
+  .shop-item .price { grid-row: 1; grid-column: 3; }
+  .shop-item input[type="checkbox"] { width: 20px; height: 20px; }
+  .pantry-item input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
+  .macros { grid-template-columns: repeat(2, 1fr); }
+  .mast { gap: 8px; }
+  .mascot-img { height: 96px; }
+  .sign { gap: 10px; padding: 10px 16px 10px 12px; }
+  .sign-logo { height: 72px; }
+  .shop-name { font-size: 30px; }
+  .shop-name-en { font-size: 15px; }
+  .red-chop { width: 56px; height: 56px; }
+  .season-tabs { flex-wrap: wrap; }
+  .season-tabs .btn { flex: 1 1 28%; }
+  .picker .box { width: 94vw; }
+  .foot-links { margin-bottom: 4px; }
+  .totals { font-size: 16px; flex-wrap: wrap; gap: 6px; }
+}
