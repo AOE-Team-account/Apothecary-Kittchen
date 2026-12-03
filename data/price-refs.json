@@ -59,7 +59,7 @@
    "currency": "HKD",
    "groceriesIndex": 75.1,
    "indexRatio": 2.1643,
-   "storesAvailable": false
+   "storesAvailable": true
   }
  },
  "stores": [
@@ -131,6 +131,30 @@
     "en": "Costco",
     "zh-Hans": "好市多",
     "zh-Hant": "好市多"
+   }
+  },
+  {
+   "id": "hk-parknshop",
+   "country": "HK",
+   "factor": 1.0,
+   "factorBasis": "baseline",
+   "factorSource": "Hong Kong has no Walmart; ParknShop is the reference chain for the Hong Kong derivation (Consumer Council Online Price Watch samples, Dec 2026)",
+   "name": {
+    "en": "ParknShop",
+    "zh-Hans": "百佳",
+    "zh-Hant": "百佳"
+   }
+  },
+  {
+   "id": "hk-wellcome",
+   "country": "HK",
+   "factor": 1.0,
+   "factorBasis": "published",
+   "factorSource": "Hong Kong Consumer Council, Online Price Watch (online-price-watch.consumer.org.hk), which republishes the chains' own online-shop prices: on the staples sampled at both chains — Golden Elephant Premium Jasmine Rice 5 kg (HK$72.90 at both, updated 2026-12-02) and Nestle Dairy Farm Fresh Milk 236 ml (HK$10.50 at both, updated 2026-11-26) — Wellcome matched ParknShop exactly, so Wellcome is set level with the ParknShop baseline (1.00)",
+   "name": {
+    "en": "Wellcome",
+    "zh-Hans": "惠康",
+    "zh-Hant": "惠康"
    }
   },
   {
@@ -206,6 +230,40 @@
     "sample": "potatoes $0.84 / lb",
     "source": "Business Insider, 32-item in-store Costco/Walmart unit-price comparison (2026), prices as published there",
     "sampled": "2026"
+   }
+  },
+  "hk-parknshop": {
+   "rice": {
+    "price": 1.458,
+    "sample": "Golden Elephant Premium Jasmine Rice 5 kg HK$72.90",
+    "source": "Hong Kong Consumer Council, Online Price Watch (online-price-watch.consumer.org.hk), which republishes the chains' own online-shop prices",
+    "sampled": "2026-12-02"
+   },
+   "milk": {
+    "price": 4.4492,
+    "sample": "Nestle Dairy Farm Fresh Milk 236 ml HK$10.50",
+    "source": "Hong Kong Consumer Council, Online Price Watch (online-price-watch.consumer.org.hk), which republishes the chains' own online-shop prices",
+    "sampled": "2026-11-26"
+   }
+  },
+  "hk-wellcome": {
+   "rice": {
+    "price": 1.458,
+    "sample": "Golden Elephant Premium Jasmine Rice 5 kg HK$72.90",
+    "source": "Hong Kong Consumer Council, Online Price Watch (online-price-watch.consumer.org.hk), which republishes the chains' own online-shop prices",
+    "sampled": "2026-12-02"
+   },
+   "milk": {
+    "price": 4.4492,
+    "sample": "Nestle Dairy Farm Fresh Milk 236 ml HK$10.50",
+    "source": "Hong Kong Consumer Council, Online Price Watch (online-price-watch.consumer.org.hk), which republishes the chains' own online-shop prices",
+    "sampled": "2026-11-26"
+   },
+   "egg": {
+    "price": 3.4,
+    "sample": "CP Fresh Egg (L) 10 pcs HK$34.00",
+    "source": "Wellcome online store (wellcome.com.hk), CP Fresh Egg (L) 10PC listing",
+    "sampled": "2026-12-03"
    }
   }
  }

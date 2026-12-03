@@ -44,7 +44,13 @@ let STATE = {
   priceRefsLoading: false,
   priceRef: null,
   localPrices: {},
-  recRefresh: 0
+  recRefresh: 0,
+  // Round 9b: mobile shell — which filter bottom sheet is open (survives
+  // the re-render a filter change triggers; cleared on navigation), and
+  // the last rendered route key, so page transitions play only when the
+  // screen actually changes.
+  openSheet: null,
+  _pageKey: ""
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -292,9 +298,16 @@ function organLine(organs) {
 function render() {
   document.body.className = "lang-" + lang();
   const r = route();
+  document.getElementById("topbar").innerHTML = renderTopbar();
   document.getElementById("mast").innerHTML = renderMast();
   document.getElementById("shelf").innerHTML = renderShelf(r.name === "lib" ? "library" : r.name);
   const root = document.getElementById("app");
+  // Round 9b: a route change closes any open sheet and earns the new
+  // screen its entrance transition; same-screen re-renders (typing in a
+  // search box, toggling a filter) stay still.
+  const pageKey = r.name + ":" + (r.id || "");
+  const pageChanged = pageKey !== STATE._pageKey;
+  if (pageChanged) { STATE._pageKey = pageKey; STATE.openSheet = null; }
   if (r.name === "home") root.innerHTML = renderHome();
   else if (r.name === "recipe") root.innerHTML = renderRecipe(r.id);
   else if (r.name === "library") root.innerHTML = renderLibrary();
@@ -309,6 +322,14 @@ function render() {
     <a class="foot-pill" href="#/sources">${pawSvg()}<span>${tr("navSources")}</span></a>
     <a class="foot-pill" href="https://github.com/AOE-Team-account/Apothecary-Kittchen/issues" target="_blank" rel="noopener">${pawSvg()}<span>${tr("reportError")}</span></a>
   </div>`;
+  if (pageChanged) {
+    // Entrance transition on real navigation only; the class is
+    // stripped once it has run so no transform lingers on the panel
+    // (a lingering one would trap the fixed filter sheets inside it).
+    const entered = root.querySelectorAll(".panel, .recipe-layout");
+    entered.forEach(el => el.classList.add("page-in"));
+    setTimeout(() => entered.forEach(el => el.classList.remove("page-in")), 400);
+  }
   bind();
 }
 
@@ -386,8 +407,45 @@ function renderMast() {
     </div>`;
 }
 
+// Round 9b: the mobile sticky top bar — Mochi's logo, the shop's
+// wordmark and the language switch, always on screen at phone widths
+// (CSS hides it on desktop, where the hanging sign does this job).
+function renderTopbar() {
+  return `<a class="tb-brand" href="#/" aria-label="${escapeAttr(tr("shopNameEn"))}">
+      <img class="tb-logo" src="./img/logo-small.svg" alt="">
+      <span class="tb-name">${tr("shopName")}</span>
+      <span class="tb-name-en">${tr("shopNameEn")}</span>
+    </a>
+    <div class="lang-switch tb-lang">
+      <button data-lang="en" class="${lang()==="en"?"active":""}">EN</button>
+      <button data-lang="zh-Hans" class="${lang()==="zh-Hans"?"active":""}">简</button>
+      <button data-lang="zh-Hant" class="${lang()==="zh-Hant"?"active":""}">繁</button>
+    </div>`;
+}
+
+// Simple stroke marks in the nav marks' palette (#5a3b28 on cream), for
+// the destinations that have no painted nav mark of their own.
+function strokeSvg(paths) {
+  return `<svg class="nav-mark" viewBox="0 0 24 24" fill="none" stroke="#5a3b28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+function moreSvg() {
+  return `<svg class="nav-mark" viewBox="0 0 24 24" fill="#5a3b28" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg>`;
+}
+const SHEET_MARKS = {
+  pantry: strokeSvg('<path d="M6 8.5h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8.5Z"/><path d="M4.5 8.5h15"/><path d="M9.5 5.5c1.2-1.6 3.8-1.6 5 0"/>'),
+  setup: strokeSvg('<path d="M5 7.5h9M18 7.5h1.5M5 16.5h3.5M12.5 16.5h7"/><circle cx="16" cy="7.5" r="2.1"/><circle cx="10.5" cy="16.5" r="2.1"/>'),
+  sources: strokeSvg('<path d="M6.5 4.5A1.8 1.8 0 0 1 8.3 2.7H19v15H8.3A1.8 1.8 0 0 0 6.5 19.5Z"/><path d="M6.5 19.5V4.5"/><path d="M19 17.7H8.3A1.8 1.8 0 0 0 6.5 19.5"/>')
+};
+
 function renderShelf(page) {
   const a = (href, key, mark, label) => `<a href="${href}" class="${page===key?"active":""}"><img class="nav-mark" src="./img/nav-${mark}.svg" alt="">${label}</a>`;
+  // Round 9b: at phone widths the shelf is a five-tab bottom bar — the
+  // four everyday destinations plus a More tab whose sheet carries the
+  // rest (price book, pantry, setup, sources). On desktop the More tab
+  // and sheet are hidden and every link sits in the shelf as before.
+  const morePages = ["prices", "pantry", "setup", "sources"];
+  const moreLink = (href, key, markHtml, label) =>
+    `<a href="${href}" class="more-link ${page===key?"active":""}">${markHtml}<span>${label}</span></a>`;
   return `<nav class="nav">
       <a href="#/" class="brand ${page==="home"?"active":""}" aria-label="${escapeAttr(tr("shopNameEn"))}"><img class="brand-logo" src="./img/logo-small.svg" alt=""></a>
       ${a("#/", "home", "shop", tr("navHome"))}
@@ -395,7 +453,14 @@ function renderShelf(page) {
       ${a("#/plan", "plan", "ledger", tr("navPlan"))}
       ${a("#/list", "list", "basket", tr("navList"))}
       ${a("#/prices", "prices", "pricebook", tr("navPrices"))}
+      <button type="button" class="more-tab ${morePages.includes(page)?"active":""}" id="moreTab" aria-haspopup="true">${moreSvg()}<span>${tr("navMore")}</span></button>
     </nav>
+    <div class="more-sheet" id="moreSheet" hidden>
+      ${moreLink("#/prices", "prices", `<img class="nav-mark" src="./img/nav-pricebook.svg" alt="">`, tr("navPrices"))}
+      ${moreLink("#/pantry", "pantry", SHEET_MARKS.pantry, tr("pantryLink"))}
+      ${moreLink("#/setup", "setup", SHEET_MARKS.setup, tr("setupRedo"))}
+      ${moreLink("#/sources", "sources", SHEET_MARKS.sources, tr("navSources"))}
+    </div>
     <div class="lang-switch">
       <button data-lang="en" class="${lang()==="en"?"active":""}">EN</button>
       <button data-lang="zh-Hans" class="${lang()==="zh-Hans"?"active":""}">简</button>
@@ -471,6 +536,16 @@ function recommendedRecipes() {
   return recommendedSet(dailySeed() + (STATE.recRefresh || 0) * 7919);
 }
 
+// Round 9b: how many filters are set — shown on the mobile Filters
+// button so a closed sheet still says it is holding something back.
+function shopFilterCount() {
+  return (STATE.cuisine ? 1 : 0) + (STATE.type ? 1 : 0) + (STATE.nature ? 1 : 0) + (STATE.onlyFav ? 1 : 0);
+}
+function libFilterCount() {
+  return (STATE.libCuisine ? 1 : 0) + (STATE.libType ? 1 : 0) + (STATE.libTaste ? 1 : 0)
+    + (STATE.libNature ? 1 : 0) + (STATE.libMaxKcal ? 1 : 0);
+}
+
 function renderHome() {
   const cuisines = ["chinese","japanese","korean","thai","vietnamese","mexican","western","texan","european","drinks","bakery"];
   const types = ["main","soup","snack","dessert","bread","drink"];
@@ -493,18 +568,27 @@ function renderHome() {
     ${recHtml}
     <div class="search-row">
       <input id="q" placeholder="${tr("search")}" value="${escapeAttr(STATE.q)}" />
-      <select id="cuisine">
-        <option value="">${tr("allCuisines")}</option>
-        ${cuisines.map(c => `<option value="${c}" ${STATE.cuisine===c?"selected":""}>${tr("cuisine."+c)}</option>`).join("")}
-      </select>
-      <select id="type">
-        <option value="">${tr("allTypes")}</option>
-        ${types.map(c => `<option value="${c}" ${STATE.type===c?"selected":""}>${tr("types."+c)}</option>`).join("")}
-      </select>
     </div>
-    <div class="drawers">
-      ${natures.map(n => `<button class="drawer ${STATE.nature===n?"active":""}" data-nature="${n}">${tr("natures."+n)}</button>`).join("")}
-      <button class="chip ${STATE.onlyFav?"active":""}" id="onlyFav">${tr("favorites")}</button>
+    <button type="button" class="btn filters-btn" data-sheet-open="shopFilterSheet">${tr("filtersBtn")}${shopFilterCount() ? ` (${shopFilterCount()})` : ""}</button>
+    <div class="sheet-wrap" id="shopFilterSheet">
+      <div class="sheet-backdrop" data-sheet-close></div>
+      <div class="filter-sheet">
+        <div class="filter-sheet-head"><strong>${tr("filtersBtn")}</strong><button type="button" class="btn primary" data-sheet-close>${tr("filtersDone")}</button></div>
+        <div class="search-row">
+          <select id="cuisine">
+            <option value="">${tr("allCuisines")}</option>
+            ${cuisines.map(c => `<option value="${c}" ${STATE.cuisine===c?"selected":""}>${tr("cuisine."+c)}</option>`).join("")}
+          </select>
+          <select id="type">
+            <option value="">${tr("allTypes")}</option>
+            ${types.map(c => `<option value="${c}" ${STATE.type===c?"selected":""}>${tr("types."+c)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="drawers">
+          ${natures.map(n => `<button class="drawer ${STATE.nature===n?"active":""}" data-nature="${n}">${tr("natures."+n)}</button>`).join("")}
+          <button class="chip ${STATE.onlyFav?"active":""}" id="onlyFav">${tr("favorites")}</button>
+        </div>
+      </div>
     </div>
     ${list.length ? `<div class="grid">${cards}</div>` : `<div class="empty"><img class="empty-fox" src="./img/fox-empty@2x.png" alt=""><p>${tr("emptyShop")}</p></div>`}
   </div>`;
@@ -904,27 +988,36 @@ function renderLibrary() {
   return `<div class="panel">
     <h2 class="section-title">${tr("navLibrary")} <small>the back shelves</small></h2>
     <div class="welcome"><p class="welcome-text">${tr("libraryIntro")}</p></div>
-    <div class="search-row lib-filters">
+    <div class="search-row lib-search-row">
       <input id="libQ" placeholder="${tr("librarySearch")}" value="${escapeAttr(STATE.libQ)}" />
-      <select id="libCuisine">
-        <option value="">${tr("allCuisines")}</option>
-        ${cuisineOptions(meta.cuisines)}
-      </select>
-      <select id="libType">
-        <option value="">${tr("allTypes")}</option>
-        ${meta.types.map(c => `<option value="${escapeAttr(c)}" ${STATE.libType === c ? "selected" : ""}>${tr("types." + c) || c}</option>`).join("")}
-      </select>
-      ${STATE.libType === "bread" ? `<select id="libTaste">
-        <option value="">${tr("allTastes")}</option>
-        ${["sweet", "salty", "neutral"].map(t => `<option value="${t}" ${STATE.libTaste === t ? "selected" : ""}>${tr("tastes." + t)}</option>`).join("")}
-      </select>` : ""}
-      <select id="libKcal">
-        <option value="">${tr("anyCalories")}</option>
-        ${[200, 300, 400, 500, 600, 800].map(k => `<option value="${k}" ${String(STATE.libMaxKcal) === String(k) ? "selected" : ""}>≤ ${k} ${tr("kcal")}</option>`).join("")}
-      </select>
     </div>
-    <div class="drawers">
-      ${natures.map(n => `<button class="drawer ${STATE.libNature === n ? "active" : ""}" data-libnature="${n}">${tr("natures." + n)}</button>`).join("")}
+    <button type="button" class="btn filters-btn" data-sheet-open="libFilterSheet">${tr("filtersBtn")}${libFilterCount() ? ` (${libFilterCount()})` : ""}</button>
+    <div class="sheet-wrap" id="libFilterSheet">
+      <div class="sheet-backdrop" data-sheet-close></div>
+      <div class="filter-sheet">
+        <div class="filter-sheet-head"><strong>${tr("filtersBtn")}</strong><button type="button" class="btn primary" data-sheet-close>${tr("filtersDone")}</button></div>
+        <div class="search-row lib-filters">
+          <select id="libCuisine">
+            <option value="">${tr("allCuisines")}</option>
+            ${cuisineOptions(meta.cuisines)}
+          </select>
+          <select id="libType">
+            <option value="">${tr("allTypes")}</option>
+            ${meta.types.map(c => `<option value="${escapeAttr(c)}" ${STATE.libType === c ? "selected" : ""}>${tr("types." + c) || c}</option>`).join("")}
+          </select>
+          ${STATE.libType === "bread" ? `<select id="libTaste">
+            <option value="">${tr("allTastes")}</option>
+            ${["sweet", "salty", "neutral"].map(t => `<option value="${t}" ${STATE.libTaste === t ? "selected" : ""}>${tr("tastes." + t)}</option>`).join("")}
+          </select>` : ""}
+          <select id="libKcal">
+            <option value="">${tr("anyCalories")}</option>
+            ${[200, 300, 400, 500, 600, 800].map(k => `<option value="${k}" ${String(STATE.libMaxKcal) === String(k) ? "selected" : ""}>≤ ${k} ${tr("kcal")}</option>`).join("")}
+          </select>
+        </div>
+        <div class="drawers">
+          ${natures.map(n => `<button class="drawer ${STATE.libNature === n ? "active" : ""}" data-libnature="${n}">${tr("natures." + n)}</button>`).join("")}
+        </div>
+      </div>
     </div>
     <div id="libResults">${libResultsHtml()}</div>
   </div>`;
@@ -1588,6 +1681,24 @@ function bind() {
     await kvSet("priceRef", STATE.priceRef);
     render();
   };
+  // ---- Round 9b: mobile shell — More sheet + filter bottom sheets ----
+  const moreTab = document.getElementById("moreTab");
+  const moreSheet = document.getElementById("moreSheet");
+  if (moreTab && moreSheet) moreTab.onclick = () => { moreSheet.hidden = !moreSheet.hidden; };
+  document.querySelectorAll("[data-sheet-open]").forEach(btn => btn.onclick = () => {
+    const w = document.getElementById(btn.dataset.sheetOpen);
+    if (w) { w.classList.add("open"); STATE.openSheet = btn.dataset.sheetOpen; }
+  });
+  document.querySelectorAll("[data-sheet-close]").forEach(el => el.onclick = () => {
+    document.querySelectorAll(".sheet-wrap.open").forEach(w => w.classList.remove("open"));
+    STATE.openSheet = null;
+  });
+  // A filter change re-renders the screen; if its sheet was open, it
+  // stays open so several filters can be set in one visit.
+  if (STATE.openSheet) {
+    const w = document.getElementById(STATE.openSheet);
+    if (w) w.classList.add("open");
+  }
 }
 
 async function openPicker(id) {

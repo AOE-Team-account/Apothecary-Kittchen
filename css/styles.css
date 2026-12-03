@@ -860,3 +860,190 @@ img { max-width: 100%; }
   .foot-links { margin-bottom: 4px; }
   .totals { font-size: 16px; flex-wrap: wrap; gap: 6px; }
 }
+
+/* ---- Round 9b: app-like mobile shell + Hong Kong price references ----
+   Desktop keeps the round-9 layout: the top bar, the More tab and its
+   sheet, the Filters buttons and the sheet chrome all stay hidden, and
+   a filter sheet's wrapper dissolves (display: contents) so its rows
+   sit in the panel exactly where they always did. */
+.topbar { display: none; }
+.more-tab, .more-sheet { display: none; }
+.filters-btn { display: none; }
+.sheet-wrap { display: contents; }
+.filter-sheet { display: contents; }
+.filter-sheet-head, .sheet-backdrop { display: none; }
+
+/* Page transitions: the incoming screen fades and settles a few pixels.
+   render() adds .page-in only when the route actually changed, so
+   typing and filtering never retrigger it. */
+/* No fill mode: a forwards-filled transform (even the identity end
+   state) would become the containing block for the fixed filter
+   sheets inside the panel and strand them at the page bottom.
+   app.js also strips .page-in once the animation has run. */
+.page-in { animation: pageIn 0.3s ease; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
+  .filter-sheet, .sheet-backdrop { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  /* sticky top bar: Mochi + wordmark + language, always on screen */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 55;
+    margin: -10px -10px 12px;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 8px;
+    background: linear-gradient(180deg, #f7edd4, #ecd9ad);
+    border-bottom: 2px solid var(--gold-deep);
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 6px 14px rgba(36, 25, 17, 0.25);
+  }
+  .tb-brand {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1 1 auto; min-width: 0;
+    text-decoration: none;
+  }
+  .tb-logo { width: 34px; height: 34px; flex: none; }
+  .tb-name {
+    font-family: var(--font-zh);
+    font-size: 20px; line-height: 1.1;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+  body.lang-zh-Hant .tb-name { font-family: var(--font-zh-trad); }
+  .tb-name-en {
+    font-family: var(--font-en);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold-deep);
+    white-space: nowrap;
+  }
+  .tb-lang { flex: none; }
+  .tb-lang button { min-height: 44px; min-width: 40px; padding: 6px 8px; }
+
+  /* the shelf becomes a five-tab bottom bar: four everyday tabs plus
+     More; the brand link and the price-book link move into the More
+     sheet (the logo lives in the top bar now), and the shelf's own
+     language switch hides — the top bar carries it. */
+  .shelf { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .shelf .lang-switch { display: none; }
+  .nav { overflow: visible; gap: 4px; width: 100%; }
+  .nav a.brand, .nav a[href="#/prices"] { display: none; }
+  .nav a, .more-tab {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  .nav .nav-mark, .more-tab .nav-mark { width: 24px; height: 24px; }
+  .more-tab {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+    background: linear-gradient(180deg, #f6ead0, #e4cf9f);
+    font-family: var(--font-ui);
+    font-weight: 500;
+    box-shadow: 0 2px 0 #2a1c14, inset 0 0 0 1px rgba(143, 109, 46, 0.35);
+  }
+  .more-tab.active {
+    background: linear-gradient(180deg, #c9a45e, #a07a32);
+    color: #fff9ec;
+  }
+  .more-tab.active .nav-mark { filter: brightness(0) invert(1); opacity: 0.92; }
+  .more-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: absolute;
+    left: 8px; right: 8px;
+    bottom: calc(100% + 10px);
+    z-index: 61;
+    background: linear-gradient(180deg, #fbf4e4, #f3e6c8);
+    border: 1px solid rgba(143, 109, 46, 0.4);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+  }
+  .more-sheet[hidden] { display: none; }
+  .more-link {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font: 500 15px/1.2 var(--font-ui);
+    background: linear-gradient(180deg, #f6ead0, #e4cf9f);
+    box-shadow: inset 0 0 0 1px rgba(143, 109, 46, 0.35);
+  }
+  .more-link.active {
+    background: linear-gradient(180deg, #c9a45e, #a07a32);
+    color: #fff9ec;
+  }
+  .more-link .nav-mark { width: 24px; height: 24px; flex: none; }
+
+  /* filters live in a bottom sheet; the search box stays on the page */
+  .filters-btn {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 12px;
+  }
+  .lib-search-row { margin: 0 0 10px; }
+  .sheet-wrap { display: block; }
+  .sheet-backdrop {
+    position: fixed; inset: 0;
+    z-index: 64;
+    background: rgba(36, 25, 17, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .sheet-wrap.open .sheet-backdrop { display: block; opacity: 1; pointer-events: auto; }
+  .filter-sheet {
+    display: block;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 65;
+    background: linear-gradient(180deg, #fbf4e4, #f3e6c8);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.4);
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    max-height: 84vh;
+    overflow-y: auto;
+    transform: translateY(105%);
+    transition: transform 0.28s ease;
+  }
+  .sheet-wrap.open .filter-sheet { transform: none; }
+  .filter-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: var(--wood);
+  }
+  .filter-sheet .search-row { flex-wrap: wrap; margin: 0 0 12px; }
+  .filter-sheet .search-row select { flex: 1 1 100%; min-height: 44px; }
+  .filter-sheet .drawers { margin: 0; }
+}
+@media (max-width: 430px) {
+  .tb-name-en { display: none; }
+}
