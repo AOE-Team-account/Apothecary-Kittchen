@@ -126,6 +126,7 @@ function libNoteText(note) {
 // Library quantity text (fix 5): a quantity with no unit gets the localised
 // count word (pc / 个 / 個） instead of a bare number.
 function libQtyText(i) {
+  if (i.unit === "toTaste") return tr("toTaste");
   const unit = i.unit || "";
   if (i.quantity != null && i.quantity !== "" && !unit) return `${i.quantity} ${tr("countWord")}`;
   return [i.quantity, unit].filter(v => v != null && v !== "").join(" ");
@@ -356,6 +357,7 @@ function renderSources() {
     <p class="source-line">${tr("source")}: <a href="${uniUrl}" target="_blank" rel="noopener">UniTools World Recipes</a> · ${tr("license")}: <a href="${ccUrl}" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
     <h3>${tr("sourcesMealDBTitle")}</h3>
     <p>${tr("sourcesLibrary")}</p>
+    <p><a href="./data/library/recipe-additions-provenance.json">${tr("sourcesAdditions")}</a></p>
     <h3>${tr("sourcesFontsTitle")}</h3>
     <p>${tr("sourcesFonts")}</p>
     <h3>${tr("sourcesArtTitle")}</h3>
@@ -856,6 +858,7 @@ function renderPrices() {
    fetched only when one of its recipes is opened. */
 
 function cuisineLabel(c) {
+  if (c === "international") return tr("composedCuisine");
   const s = tr("cuisine." + c);
   if (s && s !== "cuisine." + c) return s;
   // Library-only cuisine keys have zh labels in LIB_CUISINE_ZH (fix 3);
@@ -1076,7 +1079,7 @@ function renderLibRecipe(id) {
         <img class="red-chop" src="./img/shop-chop@2x.png" alt="${escapeAttr(tr("shopName"))}">
         <h1 class="zh-title">${escapeAttr(txt(r.name))}</h1>
         <p class="muted">${escapeAttr(cuisineLabel(r.cuisine))} · ${tr("types." + r.type) || r.type} · ${r.servings || "?"} ${tr("servings")}</p>
-        ${kcal != null ? `<p><span class="kcal">${kcal} ${tr("kcal")} · ${tr("perServing")} (${tr("estimate")})</span></p>` : ""}
+        ${kcal != null ? `<p><span class="kcal">${kcal} ${tr("kcal")} · ${tr("perServing")}${r.calories.estimate === false ? "" : " (" + tr("estimate") + ")"}</span></p>` : ""}
         ${r.taste ? `<div class="badge-row"><span class="badge">${tr("tasteLabel")}: ${tr("tastes." + r.taste)}</span></div>` : ""}
         <div class="toolbar">
           <button class="btn primary" id="libAddPlan">${tr("addPlan")}</button>
@@ -1087,8 +1090,8 @@ function renderLibRecipe(id) {
         <h2>${tr("steps")}</h2>
         <ol class="step-list">${steps}</ol>
         ${safetyLines(r.safety)}
-        <p class="source-line">${tr("source")}: <a href="${escapeAttr(r.source || "")}" target="_blank" rel="noopener">${escapeAttr(r.source || "")}</a></p>
-        <p class="source-line">${tr("refNote")}</p>
+        <p class="source-line">${tr(r.id.startsWith("composed-") ? "composedSource" : "source")}: <a href="${escapeAttr(r.source || "")}" target="_blank" rel="noopener">${escapeAttr(r.source || "")}</a></p>
+        <p class="source-line">${tr(r.id.startsWith("composed-") ? "composedNote" : "refNote")}</p>
       </div>
     </div>
     <aside class="tcm-panel">

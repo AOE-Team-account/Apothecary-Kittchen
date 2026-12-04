@@ -11,9 +11,9 @@ Adapted and translated from **UniTools World Recipes**
 Changes: translated, edited, and food-nature (TCM) notes added.
 This shop's curated recipe data is likewise shared under CC BY-SA 4.0.
 
-## The library (25,257 recipes)
+## The library (50,257 recipes)
 
-The library's recipes were adapted in our own words from public recipe
+The original library's recipes were adapted in our own words from public recipe
 pages; each recipe names its reference page in the app ("Reference
 recipe"). The referenced sites are not affiliated with this shop and do
 not endorse these versions. Part of the earliest batch was gathered with
@@ -50,3 +50,9 @@ MIT License.
 The in-app page also carries the shop's allergen, food-safety and
 privacy notes. The full policy texts live in the repository's
 DISCLAIMER.md and PRIVACY.md.
+
+## Recipe additions
+
+Recipes adapted and translated from Fannie Merritt Farmer’s 1910 edition of The Boston Cooking-School Cook Book, Wikibooks contributors, public-domain Polish cookbooks via Wikisource, the Open Recipe Corpus, and the USDA Food and Nutrition Service. The adapted records are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the [recipe-level credits](data/library/recipe-additions-provenance.json) for editions, revisions, reuse terms, changes, and serving and calorie evidence.
+
+The international collection contains original recipe combinations released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each recipe links to a cooking technique reference. The recipe-level credits record the references and USDA FoodData Central inputs behind each calorie estimate.

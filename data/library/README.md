@@ -26,3 +26,5 @@ raw-fish, cassava, ackee, kidney-beans, alcohol, pokeweed, raw-meat)
 on the records that need one, and (category sweep 5) a derived
 `taste` tag ("sweet" / "salty" / "neutral") on bread-type records
 from `pipeline/bakery_taste.py`.
+
+The 25,000-recipe addition uses the cumulative import package. To reproduce the expanded bundle, run its `prepare_import.py` against the original checkout. Recipe credits and calorie inputs are in `recipe-additions-provenance.json`.
