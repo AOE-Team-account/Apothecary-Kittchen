@@ -54,7 +54,11 @@ let STATE = {
   // the last rendered route key, so page transitions play only when the
   // screen actually changes.
   openSheet: null,
-  _pageKey: ""
+  _pageKey: "",
+  // Round 11: servings chosen on a recipe slip (session), and servings
+  // remembered for items added to the market basket from that slip.
+  viewServings: {},
+  listServings: {}
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -75,6 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (JSON.stringify(STATE.plan) !== JSON.stringify(savedPlan)) await kvSet("plan", STATE.plan);
     STATE.favorites = await kvGet("favorites", []);
     STATE.extraList = await kvGet("extraList", []);
+    STATE.listServings = await kvGet("listServings", {});
     STATE.checked = await kvGet("checked", []);
     const savedLang = await kvGet("lang", STATE.lang);
     STATE.lang = savedLang || STATE.lang;
@@ -134,6 +139,148 @@ function libQtyText(i) {
   const unit = i.unit || "";
   if (i.quantity != null && i.quantity !== "" && !unit) return `${i.quantity} ${tr("countWord")}`;
   return [i.quantity, unit].filter(v => v != null && v !== "").join(" ");
+}
+
+// Round 11: scale a quantity by the servings ratio. "to taste" (no number)
+// is left alone; "N unit, or to taste" scales the number and keeps the tag.
+const WHOLE_UNITS = new Set(["piece","pieces","pcs","clove","cloves","egg","eggs","stalk","stalks","sprig","sprigs","sheet","sheets","whole","leaf","leaves","head","stick","sticks","pod","pods","slice","slices","bunch","handful","can","scoop"]);
+const SPOON_UNITS = new Set(["tsp","tbsp"]);
+const MASS_UNITS = new Set(["g","ml","克","公克","毫升"]);
+const BIG_MASS = new Set(["kg","l","公斤","千克","升"]);
+const SPOON_FRACS = [
+  [0, "0"], [0.125, "1/8"], [0.25, "1/4"], [1/3, "1/3"], [0.5, "1/2"],
+  [2/3, "2/3"], [0.75, "3/4"], [1, "1"]
+];
+function formatAmount(n, unit) {
+  const u = (unit || "").toLowerCase();
+  if (SPOON_UNITS.has(u)) {
+    const sign = n < 0 ? -1 : 1;
+    let x = Math.abs(n);
+    const whole = Math.floor(x + 1e-9);
+    const frac = x - whole;
+    let best = SPOON_FRACS[0], bestD = frac;
+    for (const pair of SPOON_FRACS) {
+      const d = Math.abs(frac - pair[0]);
+      if (d < bestD) { bestD = d; best = pair; }
+    }
+    let body;
+    if (best[0] === 0) body = String(whole);
+    else if (best[0] === 1) body = String(whole + 1);
+    else body = whole ? `${whole} ${best[1]}` : best[1];
+    return sign < 0 ? "-" + body : body;
+  }
+  if (WHOLE_UNITS.has(u) || !unit) {
+    if (n < 5) {
+      const half = Math.round(n * 2) / 2;
+      return Number.isInteger(half) ? String(half) : String(half);
+    }
+    return String(Math.round(n));
+  }
+  if (MASS_UNITS.has(u) || MASS_UNITS.has(unit)) {
+    if (n >= 50) return String(Math.round(n));
+    return String(Math.round(n * 10) / 10);
+  }
+  if (BIG_MASS.has(u)) return String(Math.round(n * 1000) / 1000);
+  if (n >= 10) return String(Math.round(n));
+  return String(Math.round(n * 10) / 10);
+}
+function scaledQtyText(i, scale) {
+  if (i.unit === "toTaste" || (i.quantity == null && !i.unit && !i.orToTaste)) return tr("toTaste");
+  const n = Number(i.quantity);
+  if (!Number.isFinite(n)) return libQtyText(i);
+  const shown = formatAmount(n * (scale || 1), i.unit);
+  const unit = i.unit || "";
+  let s = unit ? `${shown} ${unit}` : `${shown} ${tr("countWord")}`;
+  if (i.orToTaste) s += ", " + tr("orToTaste");
+  return s;
+}
+function servingsOf(r) {
+  const n = Number(r && r.servings);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+function viewServingsFor(key, r) {
+  const v = STATE.viewServings[key];
+  if (v != null && Number.isFinite(Number(v)) && Number(v) >= 1) return Math.min(24, Math.max(1, Math.round(Number(v))));
+  return servingsOf(r);
+}
+function setViewServings(key, n) {
+  STATE.viewServings[key] = Math.min(24, Math.max(1, Math.round(Number(n) || 1)));
+  return STATE.viewServings[key];
+}
+function scaleTextAmounts(text, scale) {
+  if (!text || scale === 1) return text;
+  // No \b: a word boundary after CJK units like 克 never matches.
+  return text.replace(/(\d+(?:\.\d+)?)(\s*)(kg|tsp|tbsp|cloves|clove|pieces|piece|ml|g|l|公克|千克|公斤|毫升|茶匙|汤匙|湯匙|克|升)(?![A-Za-z])/gi, (m, num, sp, unit) => {
+    const n = Number(num) * scale;
+    if (!Number.isFinite(n)) return m;
+    const shown = formatAmount(n, unit);
+    return shown + sp + unit;
+  });
+}
+function servingsPickerHtml(key, r) {
+  const n = viewServingsFor(key, r);
+  return `<div class="servings-picker" id="servingsPicker" data-servings-key="${escapeAttr(key)}">
+    <span class="servings-label">${tr("servingsLabel")}</span>
+    <button type="button" class="btn" id="servingsMinus" aria-label="${escapeAttr(tr("servingsMinus"))}">−</button>
+    <input type="number" id="servingsCount" min="1" max="24" step="1" value="${n}" aria-label="${escapeAttr(tr("servingsLabel"))}" />
+    <button type="button" class="btn" id="servingsPlus" aria-label="${escapeAttr(tr("servingsPlus"))}">＋</button>
+  </div>
+  <p class="servings-hint">${tr("servingsHint")}</p>`;
+}
+function kcalLinesHtml(perServing, chosen, estimate) {
+  if (perServing == null) return "";
+  const total = Math.round(Number(perServing) * chosen);
+  const est = estimate === false ? "" : " (" + tr("estimate") + ")";
+  return `<p class="kcal-block"><span class="kcal">${perServing} ${tr("kcal")} · ${tr("perServing")}${est}</span>
+    <span class="kcal-total">${tr("totalFor")} ${chosen} ${tr("servings")}: ${total} ${tr("kcal")}</span></p>`;
+}
+function ingredientsHtml(ings, scale, noteFn) {
+  const parts = [];
+  let last = "\0";
+  for (const i of ings || []) {
+    const g = i.group ? txt(i.group) : "";
+    if (g && g !== last) {
+      last = g;
+      parts.push(`<li class="ing-group">${escapeAttr(g)}</li>`);
+    }
+    const note = noteFn ? noteFn(i) : (i.note ? txt(i.note) : "");
+    const qty = scaledQtyText(i, scale);
+    parts.push(`<li><strong>${escapeAttr(txt(i.name))}</strong> <span class="muted">${escapeAttr(qty)}</span>${note ? `<div class="muted">${escapeAttr(note)}</div>` : ""}</li>`);
+  }
+  return parts.join("");
+}
+function tipsHtml(tips) {
+  if (!tips || !tips.length) return "";
+  const items = tips.map((t, i) => `<li><span class="num">${i + 1}</span><div>${escapeAttr(txt(t))}</div></li>`).join("");
+  return `<h2>${tr("tipsOptions")}</h2><ol class="tips-list step-list">${items}</ol>`;
+}
+function lowCalHtml(low, chosen, baseServings) {
+  if (!low) return "";
+  const scale = chosen / (baseServings || chosen || 1);
+  const body = escapeAttr(scaleTextAmounts(txt(low.text) || "", scale));
+  let kcal = "";
+  if (!low.none && low.perServing != null) {
+    const total = Math.round(Number(low.perServing) * chosen);
+    kcal = `<span class="kcal">${low.perServing} ${tr("kcal")} · ${tr("perServing")}</span>
+      <span class="kcal-total">${tr("totalFor")} ${chosen} ${tr("servings")}: ${total} ${tr("kcal")}</span>`;
+  }
+  return `<h2>${tr("lowCalorieVersion")}</h2><div class="lowcal-box" id="lowCalBox">${kcal}<p>${body}</p></div>`;
+}
+function researchSourcesHtml(sources) {
+  if (!sources || !sources.length) return "";
+  const items = sources.map(s => {
+    const url = s.url || "";
+    const note = s.note || "";
+    const link = url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener">${escapeAttr(url)}</a>` : "";
+    return `<li>${link}${note ? (link ? " — " : "") + escapeAttr(note) : ""}</li>`;
+  }).join("");
+  return `<h2>${tr("researchSources")}</h2><ul class="research-sources">${items}</ul>`;
+}
+function shoppingScale(listId, r) {
+  const chosen = STATE.listServings && STATE.listServings[listId];
+  if (chosen && r && r.servings) return Number(chosen) / servingsOf(r);
+  const people = STATE.setup && STATE.setup.people ? Number(STATE.setup.people) : null;
+  return people && r && r.servings ? people / r.servings : 1;
 }
 
 function setLang(next) {
@@ -621,19 +768,18 @@ function renderRecipe(id) {
   const natureText = natureShort(r);
   const n = r.nutrition || {};
   const time = (r.prepMinutes || 0) + (r.cookMinutes || 0);
-  const ings = (r.ingredients || []).map(i => {
-    const note = i.note ? txt(i.note) : "";
-    const qty = qtyText(i.quantity, i.unit);
-    return `<li><strong>${txt(i.name)}</strong> <span class="muted">${qty}</span>${note?`<div class="muted">${note}</div>`:""}</li>`;
-  }).join("");
+  const chosen = viewServingsFor(r.id, r);
+  const scale = chosen / servingsOf(r);
+  const ings = ingredientsHtml(r.ingredients, scale, i => i.note ? txt(i.note) : "");
   const steps = (r.steps || []).map((s, i) => `<li><span class="num">${i+1}</span><div>${txt(s.text)}</div></li>`).join("");
   return `<div class="recipe-layout">
     <div class="panel slip">
       <div class="slip-inner">
         <img class="red-chop" src="./img/shop-chop@2x.png" alt="${escapeAttr(tr("shopName"))}">
         <h1 class="zh-title">${txt(r.name)}</h1>
-        <p class="muted">${r.nativeName ? r.nativeName + " · " : ""}${tr("cuisine."+r.cuisine)} · ${r.servings || "?"} ${tr("servings")} · ${time} ${tr("minutes")}</p>
+        <p class="muted">${r.nativeName ? r.nativeName + " · " : ""}${tr("cuisine."+r.cuisine)} · ${time} ${tr("minutes")}</p>
         <p>${txt(r.summary)}</p>
+        ${servingsPickerHtml(r.id, r)}
         ${r.taste ? `<div class="badge-row"><span class="badge">${tr("tasteLabel")}: ${tr("tastes." + r.taste)}</span></div>` : ""}
         <div class="macros">
           <div class="macro"><b>${n.calories ?? "—"}</b><span>${tr("calories")} · ${tr("perServing")}</span></div>
@@ -641,13 +787,14 @@ function renderRecipe(id) {
           <div class="macro"><b>${n.fat ?? "—"}g</b><span>${tr("fat")}</span></div>
           <div class="macro"><b>${n.carbs ?? "—"}g</b><span>${tr("carbs")}</span></div>
         </div>
+        ${kcalLinesHtml(n.calories ?? null, chosen, true)}
         <div class="toolbar">
           <button class="btn primary" id="addPlan">${tr("addPlan")}</button>
           <button class="btn" id="addList">${tr("addList")}</button>
           <button class="btn fav-btn" data-fav="${r.id}">${STATE.favorites.includes(r.id) ? "♥" : "♡"} ${tr("favorites")}</button>
         </div>
         <h2>${tr("ingredients")}</h2>
-        <ul class="ing-list">${ings}</ul>
+        <ul class="ing-list" id="ingList">${ings}</ul>
         <h2>${tr("steps")}</h2>
         <ol class="step-list">${steps}</ol>
         ${safetyLines(curatedSafety(r))}
@@ -1109,11 +1256,9 @@ function renderLibRecipe(id) {
   const organs = (tcm.organs || []).map(f => tr("organNames." + f) || f);
   const natureText = (tcm.natureLabel && txt(tcm.natureLabel)) || natureShort(r);
   const kcal = r.calories && r.calories.perServing != null ? r.calories.perServing : null;
-  const ings = (r.ingredients || []).map(i => {
-    const qty = libQtyText(i);
-    const note = libNoteText(i.note);
-    return `<li><strong>${escapeAttr(txt(i.name))}</strong> <span class="muted">${escapeAttr(qty)}</span>${note ? `<div class="muted">${escapeAttr(note)}</div>` : ""}</li>`;
-  }).join("");
+  const chosen = viewServingsFor(r.id, r);
+  const scale = chosen / servingsOf(r);
+  const ings = ingredientsHtml(r.ingredients, scale, i => libNoteText(i.note));
   const steps = (r.steps || []).map((s, i) => `<li><span class="num">${i + 1}</span><div>${escapeAttr(txt(s))}</div></li>`).join("");
   const loreMark = tcm.extrapolation
     ? `<div class="badge-row"><span class="badge extrap">${tr("extrapolated")}</span></div><p class="extrap-note">${tr("extrapolatedNote")}</p>`
@@ -1124,17 +1269,21 @@ function renderLibRecipe(id) {
       <div class="slip-inner">
         <img class="red-chop" src="./img/shop-chop@2x.png" alt="${escapeAttr(tr("shopName"))}">
         <h1 class="zh-title">${escapeAttr(txt(r.name))}</h1>
-        <p class="muted">${escapeAttr(cuisineLabel(r.cuisine))} · ${tr("types." + r.type) || r.type} · ${r.servings || "?"} ${tr("servings")}</p>
-        ${kcal != null ? `<p><span class="kcal">${kcal} ${tr("kcal")} · ${tr("perServing")}${r.calories.estimate === false ? "" : " (" + tr("estimate") + ")"}</span></p>` : ""}
+        <p class="muted">${escapeAttr(cuisineLabel(r.cuisine))} · ${tr("types." + r.type) || r.type}</p>
+        ${servingsPickerHtml(r.id, r)}
+        ${kcalLinesHtml(kcal, chosen, r.calories && r.calories.estimate)}
         ${r.taste ? `<div class="badge-row"><span class="badge">${tr("tasteLabel")}: ${tr("tastes." + r.taste)}</span></div>` : ""}
         <div class="toolbar">
           <button class="btn primary" id="libAddPlan">${tr("addPlan")}</button>
           <button class="btn" id="libAddList">${tr("addList")}</button>
         </div>
         <h2>${tr("ingredients")}</h2>
-        <ul class="ing-list">${ings}</ul>
+        <ul class="ing-list" id="ingList">${ings}</ul>
         <h2>${tr("steps")}</h2>
         <ol class="step-list">${steps}</ol>
+        ${tipsHtml(r.tips)}
+        ${lowCalHtml(r.lowCalorie, chosen, servingsOf(r))}
+        ${researchSourcesHtml(r.researchSources)}
         ${safetyLines(r.safety)}
         <p class="source-line">${tr(r.id.startsWith("composed-") ? "composedSource" : "source")}: <a href="${escapeAttr(r.source || "")}" target="_blank" rel="noopener">${escapeAttr(r.source || "")}</a></p>
         <p class="source-line">${tr(r.id.startsWith("composed-") ? "composedNote" : "refNote")}</p>
@@ -1381,7 +1530,7 @@ function shoppingFromPlan() {
   for (const id of used) {
     const r = slotRecipe(id);
     if (!r) continue;
-    const scale = people && r.servings ? people / r.servings : 1;
+    const scale = shoppingScale(id, r);
     for (const ing of r.ingredients || []) {
       const sid = shopIdFor(ing.id);
       if (pantry.has(sid) || pantry.has(ing.id)) continue;
@@ -1625,6 +1774,11 @@ function bind() {
   if (addList) addList.onclick = async () => {
     const id = route().id;
     if (!STATE.extraList.includes(id)) STATE.extraList.push(id);
+    const r = recipeById(id);
+    if (r) {
+      STATE.listServings[id] = viewServingsFor(id, r);
+      await kvSet("listServings", STATE.listServings);
+    }
     await kvSet("extraList", STATE.extraList);
     location.hash = "#/list";
   };
@@ -1675,9 +1829,25 @@ function bind() {
   if (libAddList) libAddList.onclick = async () => {
     const v = "lib:" + route().id;
     if (!STATE.extraList.includes(v)) STATE.extraList.push(v);
+    const r = slotRecipe(v);
+    if (r) {
+      STATE.listServings[v] = viewServingsFor(route().id, r);
+      await kvSet("listServings", STATE.listServings);
+    }
     await kvSet("extraList", STATE.extraList);
     location.hash = "#/list";
   };
+  const servingsMinus = document.getElementById("servingsMinus");
+  const servingsPlus = document.getElementById("servingsPlus");
+  const servingsCount = document.getElementById("servingsCount");
+  const servingsKey = document.getElementById("servingsPicker") && document.getElementById("servingsPicker").dataset.servingsKey;
+  if (servingsKey && servingsCount) {
+    const apply = n => { setViewServings(servingsKey, n); render(); };
+    if (servingsMinus) servingsMinus.onclick = () => apply(Number(servingsCount.value) - 1);
+    if (servingsPlus) servingsPlus.onclick = () => apply(Number(servingsCount.value) + 1);
+    servingsCount.onchange = ev => apply(ev.target.value);
+    servingsCount.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); apply(ev.target.value); } };
+  }
   const resetWeek = document.getElementById("resetWeek");
   if (resetWeek) resetWeek.onclick = async () => {
     for (const d of DAY_KEYS) STATE.plan[d] = { breakfast: [], lunch: [], dinner: [], prep: [] };
