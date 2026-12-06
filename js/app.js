@@ -23,6 +23,10 @@ let STATE = {
   libNature: "",
   libTaste: "",
   libMaxKcal: "",
+  // Round 11: the calorie slider (1–1000 kcal per serving). libMaxKcal ""
+  // means "any" (no cap); libKcalSlider remembers where the knob sits so
+  // unticking "any" brings back the last cap.
+  libKcalSlider: 500,
   libLimit: 120,
   libChunks: {},
   libChunkLoading: {},
@@ -992,6 +996,51 @@ function cuisineOptions(cuisines) {
   return `<optgroup label="${escapeAttr(tr("regionalChinese"))}">${regional.map(opt).join("")}</optgroup>` + rest.map(opt).join("");
 }
 
+// Round 11: calorie filter as a slider (1–1000 kcal per serving) plus an
+// "any calories" tick box. Ticking "any" clears the cap; moving the knob
+// sets it. The cap compares against each recipe's stored per-serving
+// calories (index column 6) — recipes with no calorie figure are hidden
+// only while a cap is set, as before.
+const KCAL_MIN = 1, KCAL_MAX = 1000;
+function clampKcal(v) {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return 500;
+  return Math.min(KCAL_MAX, Math.max(KCAL_MIN, n));
+}
+function kcalValueText() {
+  return STATE.libMaxKcal ? `≤ ${STATE.libMaxKcal} ${tr("kcal")} · ${tr("perServing")}` : tr("anyCalories");
+}
+function kcalSliderHtml() {
+  const any = !STATE.libMaxKcal;
+  const v = any ? clampKcal(STATE.libKcalSlider) : clampKcal(STATE.libMaxKcal);
+  return `<div class="kcal-filter${any ? " is-any" : ""}" id="libKcalBox">
+            <div class="kcal-filter-head">
+              <label for="libKcal">${tr("maxCalories")}</label>
+              <output id="libKcalOut" for="libKcal" aria-live="polite">${escapeAttr(kcalValueText())}</output>
+            </div>
+            <input type="range" id="libKcal" min="${KCAL_MIN}" max="${KCAL_MAX}" step="1" value="${v}"
+              aria-label="${escapeAttr(tr("kcalSliderAria"))}" aria-valuetext="${escapeAttr(kcalValueText())}" />
+            <div class="kcal-filter-scale" aria-hidden="true"><span>${KCAL_MIN}</span><span>${KCAL_MAX} ${tr("kcal")}</span></div>
+            <label class="kcal-any"><input type="checkbox" id="libKcalAny" ${any ? "checked" : ""} /> ${tr("anyCalories")}</label>
+            <p class="kcal-filter-hint">${tr("kcalSliderHint")}</p>
+          </div>`;
+}
+function syncKcalUi() {
+  const box = document.getElementById("libKcalBox");
+  if (!box) return;
+  const any = !STATE.libMaxKcal;
+  box.classList.toggle("is-any", any);
+  const out = document.getElementById("libKcalOut");
+  if (out) out.textContent = kcalValueText();
+  const range = document.getElementById("libKcal");
+  if (range) range.setAttribute("aria-valuetext", kcalValueText());
+  const chk = document.getElementById("libKcalAny");
+  if (chk) chk.checked = any;
+  // keep the mobile "Filters (n)" count honest without a full re-render
+  const btn = document.querySelector('[data-sheet-open="libFilterSheet"]');
+  if (btn) btn.textContent = tr("filtersBtn") + (libFilterCount() ? ` (${libFilterCount()})` : "");
+}
+
 function renderLibrary() {
   if (!STATE.libIndex && !STATE.libLoading) loadLibIndex();
   if (!STATE.libIndex) {
@@ -1026,10 +1075,7 @@ function renderLibrary() {
             <option value="">${tr("allTastes")}</option>
             ${["sweet", "salty", "neutral"].map(t => `<option value="${t}" ${STATE.libTaste === t ? "selected" : ""}>${tr("tastes." + t)}</option>`).join("")}
           </select>` : ""}
-          <select id="libKcal">
-            <option value="">${tr("anyCalories")}</option>
-            ${[200, 300, 400, 500, 600, 800].map(k => `<option value="${k}" ${String(STATE.libMaxKcal) === String(k) ? "selected" : ""}>≤ ${k} ${tr("kcal")}</option>`).join("")}
-          </select>
+          ${kcalSliderHtml()}
         </div>
         <div class="drawers">
           ${natures.map(n => `<button class="drawer ${STATE.libNature === n ? "active" : ""}" data-libnature="${n}">${tr("natures." + n)}</button>`).join("")}
@@ -1527,14 +1573,35 @@ function bind() {
   const libTaste = document.getElementById("libTaste");
   if (libTaste) libTaste.onchange = ev => { STATE.libTaste = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
   const libKcal = document.getElementById("libKcal");
-  if (libKcal) libKcal.onchange = ev => { STATE.libMaxKcal = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
+  if (libKcal) {
+    // live label while dragging; results refresh on a short debounce so
+    // dragging across 50k recipes stays smooth, and once more on release
+    let kcalTimer = null;
+    const applyKcal = (v, now) => {
+      STATE.libKcalSlider = clampKcal(v);
+      STATE.libMaxKcal = String(STATE.libKcalSlider);
+      STATE.libLimit = 120;
+      syncKcalUi();
+      clearTimeout(kcalTimer);
+      if (now) updateLibResults(); else kcalTimer = setTimeout(updateLibResults, 120);
+    };
+    libKcal.oninput = ev => applyKcal(ev.target.value, false);
+    libKcal.onchange = ev => applyKcal(ev.target.value, true);
+  }
+  const libKcalAny = document.getElementById("libKcalAny");
+  if (libKcalAny) libKcalAny.onchange = ev => {
+    STATE.libMaxKcal = ev.target.checked ? "" : String(clampKcal(STATE.libKcalSlider));
+    STATE.libLimit = 120;
+    syncKcalUi();
+    updateLibResults();
+  };
   document.querySelectorAll("[data-libnature]").forEach(btn => btn.onclick = () => {
     STATE.libNature = STATE.libNature === btn.dataset.libnature ? "" : btn.dataset.libnature;
     STATE.libLimit = 120;
     render();
   });
   bindLibMore();
-  document.querySelectorAll(".drawer").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll(".drawer[data-nature]").forEach(btn => btn.onclick = () => {
     STATE.nature = STATE.nature === btn.dataset.nature ? "" : btn.dataset.nature;
     render();
   });

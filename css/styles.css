@@ -726,6 +726,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .search-row.lib-filters { flex-wrap: wrap; margin: 0 0 14px; }
 .search-row.lib-filters input { flex: 2 1 220px; }
 .search-row.lib-filters select { flex: 1 1 150px; width: auto; }
+/* Round 11: calorie slider (1–1000 kcal per serving + "any") */
+.kcal-filter {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px 6px;
+  border: 1px solid #c9b48a;
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font: 14px/1.35 var(--font-ui);
+}
+.kcal-filter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.kcal-filter-head label { font-weight: 600; }
+.kcal-filter-head output { color: var(--cinnabar); font-weight: 600; white-space: nowrap; }
+.kcal-filter input[type="range"] {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--cinnabar);
+  min-height: 28px;
+  cursor: pointer;
+}
+.kcal-filter.is-any input[type="range"] { accent-color: var(--muted); opacity: 0.55; }
+.kcal-filter.is-any .kcal-filter-head output { color: var(--muted); }
+.kcal-filter-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.kcal-any { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; width: max-content; }
+.kcal-any input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--cinnabar); }
+.kcal-filter-hint { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.search-row.lib-filters .kcal-filter input { flex: none; }
+@media (max-width: 640px) {
+  .kcal-filter input[type="range"] { min-height: 44px; }
+  .kcal-any { min-height: 44px; }
+}
 .badge.extrap {
   background: #f3d9a4;
   border-color: var(--gold-deep);
