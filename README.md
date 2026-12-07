@@ -12,7 +12,7 @@ Live site: <https://aoe-team-account.github.io/Apothecary-Kittchen/>
 
 ## Features
 
-- A curated cabinet of 44 recipes, plus a library of **50,257 recipes across 202 cuisines and an international collection** — including a candy shelf of homemade marshmallows, gummies and other sweets
+- A curated cabinet of 44 recipes, plus a library of **50,273 recipes across 202 cuisines and an international collection** — including a candy shelf of homemade marshmallows, gummies and other sweets
 - English, 简体中文 and 繁體中文
 - Food-nature notes (traditional Chinese food lore; for other cuisines the lore is extrapolated and marked as such), calories, and per-recipe safety caution banners where a dish needs one
 - **Recommended today**: a shelf that changes every day, picked on your device from the local date (works offline), with a Refresh button that rerolls the shelf
@@ -69,7 +69,7 @@ See [PRIVACY.md](PRIVACY.md). This shop does not collect personal data. Your cho
 ## Credits
 
 - Curated cabinet recipes: adapted and translated from [UniTools World Recipes](https://theunitools.com/en/data), shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: translated, edited, and food-nature notes added.
-- Library: 50,257 recipes. 25,333 were adapted in our own words from public recipe pages, and each names its reference page; the other 24,924 are original International combinations, each linked to the cooking-technique reference it follows, with calories estimated from USDA FoodData Central. Recipe-level credits are in [data/library/recipe-additions-provenance.json](data/library/recipe-additions-provenance.json). Part of the earliest batch was gathered with the help of [TheMealDB](https://www.themealdb.com/). Thank you to TheMealDB and its contributors.
+- Library: 50,273 recipes. 25,349 were adapted in our own words from public recipe pages, and each names its reference page; the other 24,924 are original International combinations, each linked to the cooking-technique reference it follows, with calories estimated from USDA FoodData Central. Recipe-level credits are in [data/library/recipe-additions-provenance.json](data/library/recipe-additions-provenance.json). Part of the earliest batch was gathered with the help of [TheMealDB](https://www.themealdb.com/). Thank you to TheMealDB and its contributors.
 - Fonts: Cormorant Garamond, ZCOOL XiaoWei, Noto Serif SC, Noto Serif TC, Noto Sans SC and Noto Sans TC, under the SIL Open Font License 1.1.
 
 The in-app [Sources & licences](#/sources) page repeats this information, and carries the price method, the safety notes and the privacy note in full.

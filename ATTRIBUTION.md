@@ -11,7 +11,7 @@ Adapted and translated from **UniTools World Recipes**
 Changes: translated, edited, and food-nature (TCM) notes added.
 This shop's curated recipe data is likewise shared under CC BY-SA 4.0.
 
-## The library (50,257 recipes)
+## The library (50,273 recipes)
 
 The original library's recipes were adapted in our own words from public recipe
 pages; each recipe names its reference page in the app ("Reference
