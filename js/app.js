@@ -58,7 +58,15 @@ let STATE = {
   // Round 11: servings chosen on a recipe slip (session), and servings
   // remembered for items added to the market basket from that slip.
   viewServings: {},
-  listServings: {}
+  listServings: {},
+  // Round 12: custom recipes (this device only, kv "customRecipes"), the
+  // editor draft, the Custom-only chip, the delete confirmation and the
+  // import/export message.
+  custom: [],
+  customDraft: null,
+  libCustomOnly: false,
+  customDeleting: null,
+  customMsg: ""
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -80,6 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     STATE.favorites = await kvGet("favorites", []);
     STATE.extraList = await kvGet("extraList", []);
     STATE.listServings = await kvGet("listServings", {});
+    STATE.custom = customLoadClean(await kvGet("customRecipes", []));
     STATE.checked = await kvGet("checked", []);
     const savedLang = await kvGet("lang", STATE.lang);
     STATE.lang = savedLang || STATE.lang;
@@ -188,8 +197,9 @@ function scaledQtyText(i, scale) {
   if (i.unit === "toTaste" || (i.quantity == null && !i.unit && !i.orToTaste)) return tr("toTaste");
   const n = Number(i.quantity);
   if (!Number.isFinite(n)) return libQtyText(i);
-  const shown = formatAmount(n * (scale || 1), i.unit);
-  const unit = i.unit || "";
+  const shown = formatAmount(n * (scale || 1), i.custom && i.unit === "cup" ? "tsp" : i.unit);
+  // Custom recipes show their unit in the reader's language (custom.js).
+  const unit = i.custom && typeof customUnitLabel === "function" ? customUnitLabel(i.unit || "", shown) : (i.unit || "");
   let s = unit ? `${shown} ${unit}` : `${shown} ${tr("countWord")}`;
   if (i.orToTaste) s += ", " + tr("orToTaste");
   return s;
@@ -296,6 +306,7 @@ function route() {
   if (parts[0] === "recipe" && parts[1]) return { name: "recipe", id: parts[1] };
   if (parts[0] === "library") return { name: "library" };
   if (parts[0] === "lib" && parts[1]) return { name: "lib", id: parts[1] };
+  if (parts[0] === "custom" && parts[1]) return { name: "custom", id: parts[1], edit: parts[2] === "edit" };
   if (parts[0] === "plan") return { name: "plan" };
   if (parts[0] === "setup") return { name: "setup" };
   if (parts[0] === "pantry") return { name: "pantry" };
@@ -319,12 +330,14 @@ function shopItemFor(id) { return ingById(shopIdFor(id)); }
 function parseSlot(v) {
   if (!v) return null;
   if (typeof v === "string" && v.startsWith("lib:")) return { src: "lib", id: v.slice(4) };
+  if (typeof v === "string" && v.startsWith("custom:")) return { src: "custom", id: v.slice(7) };
   return { src: "cur", id: v };
 }
 function slotRecipe(v) {
   const p = parseSlot(v);
   if (!p) return null;
   if (p.src === "cur") return recipeById(p.id);
+  if (p.src === "custom") { const c = customById(p.id); return c ? customToView(c) : null; }
   const chunkNo = libChunkNoOf(p.id);
   const chunk = chunkNo != null ? STATE.libChunks[chunkNo] : null;
   return chunk ? chunk.find(x => x.id === p.id) : null;
@@ -338,6 +351,7 @@ function slotName(v) {
   const p = parseSlot(v);
   if (!p) return "";
   if (p.src === "cur") { const r = recipeById(p.id); return r ? txt(r.name) : p.id; }
+  if (p.src === "custom") { const c = customById(p.id); return c ? c.name : tr("custom.deletedDish"); }
   if (STATE.libIndex) {
     const it = STATE.libIndex.items.find(x => x[0] === p.id);
     if (it) return libItemName(it);
@@ -348,6 +362,7 @@ function slotName(v) {
 function slotHref(v) {
   const p = parseSlot(v);
   if (!p) return "#/plan";
+  if (p.src === "custom") return `#/custom/${p.id}`;
   return p.src === "cur" ? `#/recipe/${p.id}` : `#/lib/${p.id}`;
 }
 
@@ -453,11 +468,13 @@ function organLine(organs) {
 }
 
 function render() {
+  customBeforeRender();
   document.body.className = "lang-" + lang();
   const r = route();
+  customAfterRoute(r);
   document.getElementById("topbar").innerHTML = renderTopbar();
   document.getElementById("mast").innerHTML = renderMast();
-  document.getElementById("shelf").innerHTML = renderShelf(r.name === "lib" ? "library" : r.name);
+  document.getElementById("shelf").innerHTML = renderShelf(r.name === "lib" || r.name === "custom" ? "library" : r.name);
   const root = document.getElementById("app");
   // Round 9b: a route change closes any open sheet and earns the new
   // screen its entrance transition; same-screen re-renders (typing in a
@@ -469,6 +486,7 @@ function render() {
   else if (r.name === "recipe") root.innerHTML = renderRecipe(r.id);
   else if (r.name === "library") root.innerHTML = renderLibrary();
   else if (r.name === "lib") root.innerHTML = renderLibRecipe(r.id);
+  else if (r.name === "custom") root.innerHTML = renderCustomPage(r);
   else if (r.name === "plan") root.innerHTML = renderPlan();
   else if (r.name === "setup") root.innerHTML = renderSetup();
   else if (r.name === "pantry") root.innerHTML = renderPantry();
@@ -1091,6 +1109,9 @@ function filteredCurated() {
 function libResultsHtml() {
   const list = filteredLibrary();
   const curated = filteredCurated();
+  const customHits = customResultsHtml();
+  // Custom chip on: only the user's own recipes (cuisine/type do not apply to them).
+  if (STATE.libCustomOnly) return customHits || customEmptyHtml();
   const curatedHtml = curated.length ? `<div class="grid curated-hits">${curated.map(r => {
     const kcal = r.nutrition && r.nutrition.calories != null ? `${r.nutrition.calories} ${tr("kcal")}` : "";
     return `<a class="card curated" href="#/recipe/${r.id}">
@@ -1101,7 +1122,7 @@ function libResultsHtml() {
     </a>`;
   }).join("")}</div>` : "";
   if (!list.length) {
-    if (curatedHtml) return curatedHtml;
+    if (curatedHtml || customHits) return customHits + curatedHtml;
     return `<div class="empty"><img class="empty-fox" src="./img/fox-empty@2x.png" alt=""><p>${tr("emptyLibrary")}</p></div>`;
   }
   const shown = list.slice(0, STATE.libLimit);
@@ -1114,7 +1135,7 @@ function libResultsHtml() {
       ${it[6] != null ? `<span class="kcal">${it[6]} ${tr("kcal")}</span>` : ""}
     </a>`;
   }).join("");
-  return `${curatedHtml}<p class="muted">${list.length} ${tr("resultsUnit")}</p>
+  return `${customHits}${curatedHtml}<p class="muted">${list.length} ${tr("resultsUnit")}</p>
     <div class="grid">${cards}</div>
     ${list.length > shown.length ? `<div class="toolbar"><button class="btn" id="libMore">${tr("showMore")} (${shown.length} / ${list.length})</button></div>` : ""}`;
 }
@@ -1229,6 +1250,7 @@ function renderLibrary() {
         </div>
       </div>
     </div>
+    ${customToolbarHtml()}
     <div id="libResults">${libResultsHtml()}</div>
   </div>`;
 }
@@ -1315,6 +1337,10 @@ function pickerResults() {
     if (out.length >= 80) break;
     const blob = [r.name.en, r.name["zh-Hans"], r.name["zh-Hant"], r.id].join(" ").toLowerCase();
     if (!q || blob.includes(q)) out.push({ v: r.id, label: txt(r.name), tag: tr("curatedTag") });
+  }
+  for (const c of STATE.custom) {
+    if (out.length >= 80) break;
+    if (!q || (c.name + " " + c.id).toLowerCase().includes(q)) out.push({ v: "custom:" + c.id, label: c.name, tag: tr("custom.badge") });
   }
   if (STATE.libIndex) {
     for (const it of STATE.libIndex.items) {
@@ -1539,7 +1565,7 @@ function shoppingFromPlan() {
       // same in the basket as in the price book, whichever recipe it came
       // from (egg yolk is bought as whole eggs, lemon zest as lemons).
       const cat = shopItemFor(ing.id);
-      const displayName = cat ? txt(cat.name) : txt(ing.name);
+      const displayName = cat ? txt(cat.name) : (ing.custom ? escapeAttr(txt(ing.name)) : txt(ing.name));
       const prev = bag.get(key) || { key, id: ing.id, shopId: sid, amount: 0, unit: "", toTaste: false, names: displayName, nameKey: displayName };
       // To-taste amounts carry no number: they flag the line instead of
       // summing in as 0 with a raw "toTaste" unit (fix 8).
@@ -1698,6 +1724,7 @@ function priceSourceLine() {
 }
 
 function bind() {
+  bindCustom();
   document.querySelectorAll("[data-lang]").forEach(btn => btn.onclick = () => setLang(btn.dataset.lang));
   const q = document.getElementById("q");
   if (q) q.oninput = ev => { STATE.q = ev.target.value; render(); };
