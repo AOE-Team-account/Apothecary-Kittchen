@@ -1,4 +1,4 @@
-# Privacy — Apothecary Kittchen （食补小铺）
+# Privacy — Apothecary Kittchen （狐喵喵的厨房）
 
 This shop does not collect personal data. Everything you do here stays on your own device.
 

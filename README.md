@@ -1,4 +1,4 @@
-# 食补小铺 · Apothecary Kittchen
+# 狐喵喵的厨房 · Apothecary Kittchen
 
 A free, curious little shop for recipes, meal planning, and traditional Chinese food-nature notes.
 

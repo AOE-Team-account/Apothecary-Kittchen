@@ -1,6 +1,6 @@
 const I18N = {
   en: {
-    shopName: "食补小铺",
+    shopName: "狐喵喵的厨房",
     shopNameEn: "Apothecary Kittchen",
     tagline: "A curious little shop for recipes, meals, and food lore.",
     welcomeText: "Welcome in. Every dish in the cabinet comes with its food nature, told the old way.",
@@ -231,7 +231,7 @@ const I18N = {
     types: { main: "Mains", soup: "Soups", snack: "Snacks", dessert: "Desserts", bread: "Bread", drink: "Drinks", breakfast: "Breakfast", side: "Sides", salad: "Salads", sauce: "Sauces" }
   },
   "zh-Hans": {
-    shopName: "食补小铺",
+    shopName: "狐喵喵的厨房",
     shopNameEn: "Apothecary Kittchen",
     tagline: "一家有点古怪的食谱小铺，也记膳食与食性。",
     welcomeText: "欢迎进铺。这儿的每道菜都标了食性，照老规矩来。",
@@ -462,7 +462,7 @@ const I18N = {
     types: { main: "主菜", soup: "汤品", snack: "小吃", dessert: "甜品", bread: "面包", drink: "饮品", breakfast: "早餐", side: "配菜", salad: "沙拉", sauce: "酱汁" }
   },
   "zh-Hant": {
-    shopName: "食補小鋪",
+    shopName: "狐喵喵的厨房",
     shopNameEn: "Apothecary Kittchen",
     tagline: "一家有點古怪的食譜小鋪，也記膳食與食性。",
     welcomeText: "歡迎進鋪。這兒的每道菜都標了食性，照老規矩來。",
