@@ -1,4 +1,4 @@
-# Sources & licences — Apothecary Kittchen （食补小铺）
+# Sources & licences — Apothecary Kittchen （狐喵喵的厨房）
 
 This file mirrors the in-app "Sources & licences" page (#/sources).
 

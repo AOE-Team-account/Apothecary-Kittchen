@@ -1,4 +1,4 @@
-# Disclaimers — Apothecary Kittchen （食补小铺）
+# Disclaimers — Apothecary Kittchen （狐喵喵的厨房）
 
 Apothecary Kittchen is a free, non-commercial recipe shop for home cooking. These notes are written in plain language. They explain the limits of what this site can do; they do not remove your own responsibility for cooking safely and looking after your health. The same notes appear in the app, on the Sources & licences page.
 
