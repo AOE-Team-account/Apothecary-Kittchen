@@ -521,6 +521,17 @@ body.lang-zh-Hant .card-titles .zh-name { font-family: var(--font-zh-trad); }
   font: 600 16px/1 var(--font-ui);
   cursor: pointer;
   box-shadow: 0 4px 0 #3a271b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+.detail-foot .cook-btn:hover,
+.detail-foot .cook-btn:visited,
+.detail-foot .cook-btn:focus {
+  color: #fff8ea;
+  text-decoration: none;
 }
 body.kittchen-shell.detail-mode .k-bottom,
 body.kittchen-shell.detail-mode .shelf,
@@ -726,6 +737,16 @@ body.kittchen-shell .filters-btn { display: inline-flex; margin: 0 12px 12px; }
 body.kittchen-shell .sheet-wrap { display: block; }
 body.kittchen-shell .lib-search-row { margin: 0 12px 10px; }
 body.kittchen-shell .custom-toolbar { margin: 0 12px 12px; }
+body.kittchen-shell .btn,
+body.kittchen-shell .chip,
+body.kittchen-shell .custom-toolbar label.btn,
+body.kittchen-shell .filters-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
 body.kittchen-shell .topbar { display: flex !important; }
 @media (min-width: 641px) {
   body.kittchen-shell .filter-sheet-head,
