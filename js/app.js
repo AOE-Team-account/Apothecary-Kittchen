@@ -1078,7 +1078,7 @@ async function loadLibIndex() {
   if (STATE.libLoading || STATE.libIndex) return;
   STATE.libLoading = true;
   try {
-    const res = await fetch("./data/library/index.json");
+    const res = await fetch(typeof assetUrl === "function" ? assetUrl("./data/library/index.json") : "./data/library/index.json");
     STATE.libIndex = await res.json();
   } catch (e) {
     STATE.libIndex = { meta: { count: 0, cuisines: [], types: [] }, items: [] };
@@ -1092,7 +1092,7 @@ async function loadLibChunk(no) {
   if (STATE.libChunks[no] || STATE.libChunkLoading[no]) return;
   STATE.libChunkLoading[no] = true;
   try {
-    const res = await fetch("./data/library/chunk-" + String(no).padStart(3, "0") + ".json");
+    const res = await fetch(typeof assetUrl === "function" ? assetUrl("./data/library/chunk-" + String(no).padStart(3, "0") + ".json") : "./data/library/chunk-" + String(no).padStart(3, "0") + ".json");
     const data = await res.json();
     STATE.libChunks[no] = data.records || data;
   } catch (e) {
@@ -1654,7 +1654,7 @@ async function loadPriceRefs() {
   if (STATE.priceRefsLoading || STATE.priceRefs) return;
   STATE.priceRefsLoading = true;
   try {
-    const res = await fetch("./data/price-refs.json");
+    const res = await fetch(typeof assetUrl === "function" ? assetUrl("./data/price-refs.json") : "./data/price-refs.json");
     STATE.priceRefs = await res.json();
   } catch (e) {
     STATE.priceRefs = null;
