@@ -79,8 +79,8 @@ async function kvSet(key, value) {
 
 async function seedIfNeeded() {
   const seeded = await kvGet("seeded", false);
-  const recRes = await fetch("./data/recipes.json");
-  const ingRes = await fetch("./data/ingredients.json");
+  const recRes = await fetch(typeof assetUrl === "function" ? assetUrl("./data/recipes.json") : "./data/recipes.json");
+  const ingRes = await fetch(typeof assetUrl === "function" ? assetUrl("./data/ingredients.json") : "./data/ingredients.json");
   const recipes = await recRes.json();
   const ingredients = await ingRes.json();
   const existing = await getAll("recipes");

@@ -1,4 +1,4 @@
-@import url("./fonts.css");
+@import url("./fonts.css?v=20261227c");
 
 :root {
   --parchment: #f3e6c8;
@@ -1204,3 +1204,14 @@ img { max-width: 100%; }
 .drawer[data-cnature="mixed"] { background: linear-gradient(90deg, var(--cold) 46%, var(--warm) 54%); }
 .custom-edit .drawer:not(.active) { opacity: 0.55; }
 .custom-edit .drawer.active { opacity: 1; outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* Keep the redesigned shell readable if kittchen.css is late or cached out.
+   The original body rule paints a dark wood field; new views use ink type. */
+body.kittchen-shell {
+  background:
+    radial-gradient(900px 480px at 50% -8%, rgba(198, 164, 90, 0.22), transparent 58%),
+    radial-gradient(700px 420px at 100% 100%, rgba(58, 39, 27, 0.28), transparent 52%),
+    linear-gradient(180deg, #f3e6c8 0%, #e9d7ae 42%, #dcc79a 100%);
+  color: var(--ink);
+}
+body.kittchen-shell .mast { display: none !important; }

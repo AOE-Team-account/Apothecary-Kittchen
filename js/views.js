@@ -4,7 +4,13 @@
 
 const BOOK_COLORS = ["#9c4034", "#5a3b28", "#8f6d2e", "#5f9084", "#5b7c9a", "#c4843c", "#7a5338", "#8aa78c"];
 
-function ui(key) { return tr("ui." + key); }
+function ui(key) {
+  const path = "ui." + key;
+  const value = tr(path);
+  if (value && value !== path) return value;
+  const fallback = I18N && I18N.en && I18N.en.ui && I18N.en.ui[key];
+  return fallback || key;
+}
 
 function bookmarkId(src, id) {
   if (src === "lib") return "lib:" + id;
@@ -1045,3 +1051,28 @@ function enableShake() {
     if (mag > 28 && now - last > 1200) { last = now; drawNewCard(); }
   });
 }
+
+// A returning visitor can still receive a cached pre-redesign app.js.
+// That build strips body.kittchen-shell and paints the old dark chrome,
+// so restore the new shell after every render if the class is missing.
+(function keepRedesignedShell() {
+  if (typeof render !== "function") return;
+  const original = render;
+  render = function () {
+    original.apply(this, arguments);
+    if (document.body.classList.contains("kittchen-shell")) return;
+    document.body.classList.add("kittchen-shell");
+    const r = typeof route === "function" ? route() : { name: "" };
+    const immersive = ["recipe", "lib", "cook", "done"].includes(r.name) || (r.name === "custom" && r.id && r.id !== "new" && !r.edit);
+    if (immersive && r.name !== "cook" && r.name !== "done") document.body.classList.add("detail-mode");
+    if (r.name === "cook" || r.name === "done") document.body.classList.add("cook-mode");
+    const mast = document.getElementById("mast");
+    if (mast) mast.innerHTML = "";
+    const top = document.getElementById("topbar");
+    if (top) top.innerHTML = renderKTopbar(r.name);
+    const shelf = document.getElementById("shelf");
+    if (shelf) shelf.innerHTML = renderKBottom(r.name);
+    document.querySelectorAll("[data-lang]").forEach(btn => btn.onclick = () => setLang(btn.dataset.lang));
+    if (typeof bindViews === "function") bindViews();
+  };
+})();
