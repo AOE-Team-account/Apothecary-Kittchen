@@ -70,6 +70,9 @@ let STATE = {
   homeFilter: "daily",
   shuffleStub: null,
   shuffleCount: 0,
+  shuffleIndex: 0,
+  shuffleItems: [],
+  shuffleDeckSig: "",
   shuffleBack: false,
   shakeOn: false,
   searchQ: "",
@@ -1870,9 +1873,12 @@ function bind() {
     render();
   });
   document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => {
+    const picker = document.getElementById("picker");
+    if (!picker || !el.dataset.open || el.dataset.open.indexOf(":") < 0) return;
     const [day, slot] = el.dataset.open.split(":");
+    if (!day || !slot) return;
     STATE.picker = { day, slot };
-    document.getElementById("picker").classList.add("open");
+    picker.classList.add("open");
   });
   const bindPickButtons = scope => {
     scope.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
