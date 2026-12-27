@@ -20,7 +20,8 @@ Live site: <https://aoe-team-account.github.io/Apothecary-Kittchen/>
 - A price book with a **reference-store selector**: 11 stores — Walmart, Costco and Sam's Club (US); Walmart, Real Canadian Superstore and Costco (Canada); 大全聯 Mega PX Mart (Taiwan); Walmart and 大润发 (China); ParknShop and Wellcome (Hong Kong). Every price is tagged **Published price** or **Estimate**; the method and the dataset's `updated` date are written up on the in-app Sources & licences page, and the figures are refreshed monthly by `pipeline/refresh_prices.py`
 - **Local-market prices**: type in your own per-ingredient prices — they are stored only on your device and override the reference store
 - An **Estimated week** total on the ledger, worked out from the same prices as the basket
-- A phone-friendly shell: five bottom tabs plus a More sheet, a sticky top bar with the language switch, and filters in bottom sheets
+- A phone-friendly shell: card-shuffle home, a 3D bookshelf, a flipping recipe deck, step-by-step cooking, and a More sheet for the ledger, basket, pantry and sources
+- The original warm apothecary palette, cabinet of 44 recipes, 50,273-recipe library, servings scaling, low-calorie notes, price book and custom recipes all stay in place
 - Works entirely in the browser: no account, no server of our own, no tracking
 
 ## Run locally
