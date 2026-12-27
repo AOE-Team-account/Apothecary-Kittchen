@@ -254,6 +254,12 @@ body.kittchen-shell {
   background-repeat: repeat;
   background-attachment: fixed;
 }
+@media (hover: none), (pointer: coarse) {
+  body.kittchen-shell,
+  body.kittchen-shell .topbar {
+    background-attachment: scroll;
+  }
+}
 body.kittchen-shell::before { opacity: .025; }
 body.kittchen-shell .topbar {
   background-color: var(--ak-fabric-color);

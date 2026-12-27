@@ -99,6 +99,8 @@ function rememberRecipeOrigin(recipeHrefValue) {
     deckIndex: STATE.deckIndex || 0,
     shuffleStub: STATE.shuffleStub || null,
     shuffleCount: STATE.shuffleCount || 0,
+    shuffleIndex: STATE.shuffleIndex || 0,
+    shuffleDeckSig: STATE.shuffleDeckSig || "",
     homeFilter: STATE.homeFilter || "daily",
     libQ: STATE.libQ || "",
     libCuisine: STATE.libCuisine || "",
@@ -135,6 +137,8 @@ function applyRecipeOrigin(origin) {
   STATE.deckIndex = origin.deckIndex || 0;
   STATE.shuffleStub = origin.shuffleStub || STATE.shuffleStub;
   STATE.shuffleCount = origin.shuffleCount || STATE.shuffleCount;
+  if (origin.shuffleDeckSig) STATE.shuffleDeckSig = origin.shuffleDeckSig;
+  if (origin.shuffleIndex != null) STATE.shuffleIndex = origin.shuffleIndex;
   if (origin.homeFilter) STATE.homeFilter = origin.homeFilter;
   STATE.libQ = origin.libQ || "";
   STATE.libCuisine = origin.libCuisine || "";
@@ -344,12 +348,48 @@ function shufflePool() {
   return out;
 }
 
+function shuffleDeckSignature() {
+  return [
+    STATE.homeFilter || "daily",
+    STATE.recRefresh || 0,
+    STATE.libIndex ? "lib" : "nolib",
+    (STATE.custom || []).length
+  ].join("|");
+}
+
+function ensureShuffleDeck() {
+  const sig = shuffleDeckSignature();
+  if (STATE.shuffleDeckSig === sig && Array.isArray(STATE.shuffleItems) && STATE.shuffleItems.length) {
+    if (STATE.shuffleIndex >= STATE.shuffleItems.length) STATE.shuffleIndex = 0;
+    if (STATE.shuffleIndex < 0) STATE.shuffleIndex = 0;
+    STATE.shuffleStub = STATE.shuffleItems[STATE.shuffleIndex] || null;
+    STATE.shuffleCount = STATE.shuffleItems.length ? STATE.shuffleIndex + 1 : 0;
+    return STATE.shuffleItems;
+  }
+  const items = shufflePool();
+  STATE.shuffleItems = items;
+  STATE.shuffleDeckSig = sig;
+  let idx = 0;
+  if (STATE.shuffleStub) {
+    const found = items.findIndex(p => p.src === STATE.shuffleStub.src && p.id === STATE.shuffleStub.id);
+    if (found >= 0) idx = found;
+  }
+  STATE.shuffleIndex = idx;
+  STATE.shuffleStub = items[idx] || null;
+  STATE.shuffleCount = items.length ? idx + 1 : 0;
+  return items;
+}
+
 function pickShuffleCard(forceNew, suppliedPool) {
-  const pool = suppliedPool || shufflePool();
+  const pool = suppliedPool || ensureShuffleDeck();
   if (!pool.length) { STATE.shuffleStub = null; return null; }
   if (!forceNew && STATE.shuffleStub) {
     const still = pool.find(p => p.src === STATE.shuffleStub.src && p.id === STATE.shuffleStub.id);
-    if (still) return still;
+    if (still) {
+      STATE.shuffleIndex = pool.indexOf(still);
+      STATE.shuffleCount = STATE.shuffleIndex + 1;
+      return still;
+    }
   }
   let index = Math.floor(Math.random() * pool.length);
   // A draw should reveal a new card whenever at least two choices exist.
@@ -359,7 +399,8 @@ function pickShuffleCard(forceNew, suppliedPool) {
   }
   const pick = pool[index];
   STATE.shuffleStub = pick;
-  STATE.shuffleCount = (STATE.shuffleCount || 0) + 1;
+  STATE.shuffleIndex = index;
+  STATE.shuffleCount = index + 1;
   return pick;
 }
 
@@ -381,30 +422,40 @@ function cardFrontHtml(stub, opts) {
   <div class="back">${cardBackSvg()}</div>`;
 }
 
+function shuffleCardHtml(stub, i, total) {
+  const front = i === (STATE.shuffleIndex || 0);
+  return `<article class="deck-card shuffle-deck-card"${front ? ' id="topShuffleCard"' : ""} data-deck-i="${i}" data-open="${escapeAttr(stub.src + ":" + stub.id)}">
+      ${cardFrontHtml(stub, { indexLabel: String(i + 1).padStart(2, "0") + " / " + total })}
+    </article>`;
+}
+
+function renderShuffleInner(items, index) {
+  const windowCards = [];
+  if (index > 0) windowCards.push(shuffleCardHtml(items[index - 1], index - 1, items.length));
+  for (let i = index; i < Math.min(items.length, index + 5); i++) {
+    windowCards.push(shuffleCardHtml(items[i], i, items.length));
+  }
+  return `<div class="shuffle-stage deck-stage" id="shuffleStage">${windowCards.join("")}<div class="deck-progress" aria-hidden="true"><i></i></div></div>`;
+}
+
 function renderHomeShuffle() {
   ensureLibIndex();
-  const stub = pickShuffleCard(false);
-  const pool = shufflePool();
+  const pool = ensureShuffleDeck();
+  const stub = pool[STATE.shuffleIndex || 0] || null;
   const pills = [
     ["daily", ui("pillDaily")],
     ["tcm", ui("pillTcm")],
     ["quick", ui("pillQuick")],
     ["custom", ui("pillCustom")]
   ].map(([k, label]) => `<button type="button" class="pill ${STATE.homeFilter === k ? "active" : ""}" data-home-filter="${k}">${escapeAttr(label)}</button>`).join("");
-  const stack = stub ? `<div class="shuffle-stage" id="shuffleStage">
-      <div class="shuffle-card" style="transform: translateY(22px) scale(0.96); opacity:0.85; z-index:1">${cardBackSvg()}</div>
-      <div class="shuffle-card" style="transform: translateY(11px) scale(0.98); opacity:0.95; z-index:2">${cardBackSvg()}</div>
-      <article class="shuffle-card ${STATE.shuffleBack ? "is-back" : ""}" id="topShuffleCard" data-open="${escapeAttr(stub.src + ":" + stub.id)}" style="z-index:3">
-        ${cardFrontHtml(stub, { indexLabel: (STATE.shuffleCount || 1) + " / " + pool.length })}
-      </article>
-    </div>` : `<div class="panel"><div class="empty"><img class="empty-fox" src="./img/fox-empty@2x.png" alt=""><p>${tr("emptyShop")}</p></div></div>`;
+  const stack = stub ? renderShuffleInner(pool, STATE.shuffleIndex || 0) : `<div class="panel"><div class="empty"><img class="empty-fox" src="./img/fox-empty@2x.png" alt=""><p>${tr("emptyShop")}</p></div></div>`;
   return `<section class="home-hero">
       <h2 class="home-greet">${escapeAttr(ui("greeting"))}</h2>
       <div class="pill-row">${pills}</div>
     </section>
     ${stack}
     <div class="shake-bar">
-      <span class="idx">${stub ? ((STATE.shuffleCount || 1) + " / " + pool.length) : "0 / 0"}</span>
+      <span class="idx">${stub ? ((STATE.shuffleIndex || 0) + 1) + " / " + pool.length : "0 / 0"}</span>
       <div class="shake-toggle">
         <span>${escapeAttr(ui("shakeDraw"))}</span>
         <button type="button" class="switch ${STATE.shakeOn ? "on" : ""}" id="shakeToggle" aria-pressed="${STATE.shakeOn ? "true" : "false"}"></button>
@@ -684,8 +735,8 @@ function setDeckProgressCue(stage, progress) {
   stage.dataset.deckProgress = progress.toFixed(3);
 }
 
-function paintDeckProgress(stage, progress) {
-  const index = STATE.deckIndex || 0;
+function paintDeckProgress(stage, progress, index) {
+  index = index == null ? (STATE.deckIndex || 0) : index;
   const animate = stage.classList.contains("is-animating");
   const next = Math.max(0, Math.min(1, progress));
   const prev = Math.max(0, Math.min(1, -progress));
@@ -744,9 +795,10 @@ function paintDeckProgress(stage, progress) {
   stage.dataset.deckMotion = progress > 0.02 ? "next" : progress < -0.02 ? "prev" : "rest";
 }
 
-function syncDeckWindow(stage, animate) {
-  const items = STATE.deckItems || [];
-  const index = STATE.deckIndex || 0;
+function syncDeckWindow(stage, animate, items, index, cardHtml) {
+  items = items || STATE.deckItems || [];
+  index = index == null ? (STATE.deckIndex || 0) : index;
+  cardHtml = cardHtml || deckCardHtml;
   const first = Math.max(0, index - 1);
   const last = Math.min(items.length - 1, index + 4);
   deckCards(stage).forEach(card => {
@@ -754,7 +806,7 @@ function syncDeckWindow(stage, animate) {
     if (i < first || i > last) card.remove();
   });
   for (let i = first; i <= last; i++) {
-    if (!deckCardAt(stage, i)) stage.insertAdjacentHTML("beforeend", deckCardHtml(items[i], i, items.length));
+    if (!deckCardAt(stage, i)) stage.insertAdjacentHTML("beforeend", cardHtml(items[i], i, items.length));
   }
   deckCards(stage).forEach(card => {
     const depth = Number(card.dataset.deckI) - index;
@@ -765,7 +817,22 @@ function syncDeckWindow(stage, animate) {
   if (cue) stage.appendChild(cue);
   setDeckProgressCue(stage, 0);
   stage.dataset.deckMotion = "rest";
-  const label = document.querySelector(".deck-page .detail-top .muted");
+  if (stage && stage.id === "deckStage") {
+    const label = document.querySelector(".deck-page .detail-top .muted");
+    if (label && items.length) label.textContent = (index + 1) + " / " + items.length;
+  }
+}
+
+function syncShuffleWindow(stage, animate) {
+  const items = STATE.shuffleItems || [];
+  const index = STATE.shuffleIndex || 0;
+  syncDeckWindow(stage, animate, items, index, shuffleCardHtml);
+  const front = deckCardAt(stage, index);
+  stage.querySelectorAll("[id='topShuffleCard']").forEach(el => {
+    if (el !== front) el.removeAttribute("id");
+  });
+  if (front) front.id = "topShuffleCard";
+  const label = document.querySelector(".shake-bar .idx");
   if (label && items.length) label.textContent = (index + 1) + " / " + items.length;
 }
 
@@ -1149,9 +1216,10 @@ function parseOpenKey(key) {
 async function drawNewCard() {
   const card = document.getElementById("topShuffleCard");
   if (!card || card.classList.contains("is-shuffling") || route().name !== "home") return;
-  const pool = shufflePool();
+  const pool = ensureShuffleDeck();
   if (!pool.length) return;
   const stage = document.getElementById("shuffleStage");
+  if (stage && (stage.classList.contains("is-animating") || stage.dataset.deckFlip)) return;
   const button = document.getElementById("drawCard");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const current = () => card.isConnected && document.getElementById("topShuffleCard") === card && route().name === "home";
@@ -1159,7 +1227,7 @@ async function drawNewCard() {
     if (!current()) return false;
     const stub = pickShuffleCard(true, pool);
     if (!stub) return false;
-    const label = (STATE.shuffleCount || 1) + " / " + pool.length;
+    const label = ((STATE.shuffleIndex || 0) + 1) + " / " + pool.length;
     const next = document.createElement("template");
     next.innerHTML = cardFrontHtml(stub, { indexLabel: label });
     // Keep the illustrated back itself stable while inserting the new face.
@@ -1217,6 +1285,7 @@ async function drawNewCard() {
     card.classList.remove("is-shuffling");
     if (stage) stage.removeAttribute("aria-busy");
     if (button) button.disabled = false;
+    if (revealed && stage && stage.isConnected && route().name === "home") syncShuffleWindow(stage, false);
   }
 }
 
@@ -1243,6 +1312,8 @@ function bindViews() {
   document.querySelectorAll("[data-home-filter]").forEach(btn => btn.onclick = () => {
     STATE.homeFilter = btn.dataset.homeFilter;
     STATE.shuffleStub = null;
+    STATE.shuffleDeckSig = "";
+    STATE.shuffleIndex = 0;
     render();
   });
   const shakeToggle = document.getElementById("shakeToggle");
@@ -1253,16 +1324,7 @@ function bindViews() {
   };
   const drawCard = document.getElementById("drawCard");
   if (drawCard) drawCard.onclick = () => drawNewCard();
-  const topCard = document.getElementById("topShuffleCard");
-  if (topCard) topCard.onclick = ev => {
-    if (topCard.classList.contains("is-shuffling") || ev.target.closest("[data-bookmark]")) return;
-    const { src, id } = parseOpenKey(topCard.dataset.open);
-    const href = recipeHref(src, id);
-    rememberRecipeOrigin(href);
-    location.hash = href;
-  };
-  const shuffleStage = document.getElementById("shuffleStage");
-  bindWheelGesture(shuffleStage, () => drawNewCard());
+  bindShuffleDeck();
 
   document.querySelectorAll("[data-book]").forEach(el => el.onclick = () => {
     location.hash = "#/book/" + encodeURIComponent(el.dataset.book);
@@ -1314,8 +1376,7 @@ function fillSearchHits() {
   box.innerHTML = hits.map(s => `<a href="${recipeHref(s.src, s.id)}">${escapeAttr(s.title)} <span class="muted">${escapeAttr(s.subtitle || "")}</span></a>`).join("") || `<p class="muted">${tr("emptyLibrary")}</p>`;
 }
 
-function bindDeck() {
-  const stage = document.getElementById("deckStage");
+function bindCardDeck(stage, api) {
   if (!stage) return;
   const FLIP_MS = 440;
   const WHEEL_THRESHOLD = 86;
@@ -1323,13 +1384,13 @@ function bindDeck() {
   let startY = 0, dy = 0, dragging = false, moved = false;
   let wheelAcc = 0, wheelLocked = false, animating = false;
   let idleTimer = 0, unlockTimer = 0;
-  syncDeckWindow(stage, false);
+  api.sync(stage, false);
   bindDeckBookmarks(stage);
 
   const canFlip = dir => {
-    const items = STATE.deckItems || [];
-    if (dir > 0) return STATE.deckIndex < items.length - 1;
-    return STATE.deckIndex > 0;
+    const items = api.getItems();
+    if (dir > 0) return api.getIndex() < items.length - 1;
+    return api.getIndex() > 0;
   };
   const armDeckMotion = () => {
     stage.classList.add("is-animating");
@@ -1338,7 +1399,7 @@ function bindDeck() {
   };
   const springHome = () => {
     armDeckMotion();
-    syncDeckWindow(stage, true);
+    api.sync(stage, true);
     setTimeout(() => stage.classList.remove("is-animating"), FLIP_MS);
   };
   const commitFlip = dir => {
@@ -1351,12 +1412,12 @@ function bindDeck() {
     stage.classList.toggle("is-next", dir > 0);
     stage.classList.toggle("is-prev", dir < 0);
     armDeckMotion();
-    paintDeckProgress(stage, dir > 0 ? 1 : -1);
+    api.paint(stage, dir > 0 ? 1 : -1);
     deckCards(stage).forEach(card => { card.style.transition = ""; });
     setTimeout(() => {
-      STATE.deckIndex += dir > 0 ? 1 : -1;
+      api.setIndex(api.getIndex() + (dir > 0 ? 1 : -1));
       stage.classList.remove("is-animating", "is-next", "is-prev");
-      syncDeckWindow(stage, false);
+      api.sync(stage, false);
       bindDeckBookmarks(stage);
       stage.dataset.deckFlip = "";
       animating = false;
@@ -1370,14 +1431,14 @@ function bindDeck() {
     if (Math.abs(dy) > 6) moved = true;
     let progress = dy < 0 ? Math.min(1, -dy / 150) : -Math.min(1, dy / 150);
     if ((progress > 0 && !canFlip(1)) || (progress < 0 && !canFlip(-1))) progress *= 0.28;
-    paintDeckProgress(stage, progress);
+    api.paint(stage, progress);
   };
   const onEnd = () => {
     if (!dragging) return;
     dragging = false;
     const progress = dy < 0 ? Math.min(1, -dy / 150) : -Math.min(1, dy / 150);
     if (!moved && Math.abs(dy) < 8) {
-      const card = deckCardAt(stage, STATE.deckIndex);
+      const card = deckCardAt(stage, api.getIndex());
       if (card) {
         const { src, id } = parseOpenKey(card.dataset.open);
         const href = recipeHref(src, id);
@@ -1392,6 +1453,7 @@ function bindDeck() {
   };
   stage.addEventListener("pointerdown", ev => {
     if (ev.target.closest("[data-bookmark]") || animating) return;
+    if (ev.target.closest("#topShuffleCard.is-shuffling")) return;
     stage.setPointerCapture(ev.pointerId);
     onStart(ev.clientY);
   });
@@ -1415,7 +1477,7 @@ function bindDeck() {
     wheelAcc += delta;
     let progress = Math.max(-1, Math.min(1, wheelAcc / WHEEL_THRESHOLD));
     if ((progress > 0 && !canFlip(1)) || (progress < 0 && !canFlip(-1))) progress *= 0.28;
-    paintDeckProgress(stage, progress);
+    api.paint(stage, progress);
     if (Math.abs(wheelAcc) >= WHEEL_THRESHOLD && ((wheelAcc > 0 && canFlip(1)) || (wheelAcc < 0 && canFlip(-1)))) {
       const dir = wheelAcc > 0 ? 1 : -1;
       wheelAcc = 0;
@@ -1431,6 +1493,30 @@ function bindDeck() {
       }
     }, 170);
   }, { passive: false });
+}
+
+function bindDeck() {
+  bindCardDeck(document.getElementById("deckStage"), {
+    getItems: () => STATE.deckItems || [],
+    getIndex: () => STATE.deckIndex || 0,
+    setIndex: n => { STATE.deckIndex = n; },
+    sync: (stage, animate) => syncDeckWindow(stage, animate),
+    paint: (stage, progress) => paintDeckProgress(stage, progress)
+  });
+}
+
+function bindShuffleDeck() {
+  bindCardDeck(document.getElementById("shuffleStage"), {
+    getItems: () => STATE.shuffleItems || [],
+    getIndex: () => STATE.shuffleIndex || 0,
+    setIndex: n => {
+      STATE.shuffleIndex = n;
+      STATE.shuffleStub = (STATE.shuffleItems || [])[n] || null;
+      STATE.shuffleCount = n + 1;
+    },
+    sync: (stage, animate) => syncShuffleWindow(stage, animate),
+    paint: (stage, progress) => paintDeckProgress(stage, progress, STATE.shuffleIndex || 0)
+  });
 }
 
 function bindDetail() {
