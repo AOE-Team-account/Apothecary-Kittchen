@@ -626,20 +626,155 @@ function renderDeck(bookKey) {
   </section>`;
 }
 
+function deckCardHtml(stub, i, total) {
+  return `<article class="deck-card" data-deck-i="${i}" data-open="${escapeAttr(stub.src + ":" + stub.id)}">
+      ${cardFrontHtml(stub, { indexLabel: String(i + 1).padStart(2, "0") + " / " + total }).replace('<div class="back">', '<div class="back" hidden>')}
+    </article>`;
+}
+
 function renderDeckInner(items, index) {
-  const start = Math.max(0, index);
   const windowCards = [];
-  for (let i = start; i < Math.min(items.length, start + 5); i++) {
-    const stub = items[i];
-    const depth = i - start;
-    const y = depth * 14;
-    const scale = 1 - depth * 0.028;
-    windowCards.push(`<article class="deck-card" data-deck-i="${i}" data-open="${escapeAttr(stub.src + ":" + stub.id)}" style="transform: translateY(${y}px) scale(${scale}); z-index:${20 - depth}; opacity:${depth === 0 ? 1 : 0.92}">
-      ${cardFrontHtml(stub, { indexLabel: String(i + 1).padStart(2, "0") + " / " + items.length }).replace('<div class="back">', '<div class="back" hidden>')}
-    </article>`);
+  if (index > 0) windowCards.push(deckCardHtml(items[index - 1], index - 1, items.length));
+  for (let i = index; i < Math.min(items.length, index + 5); i++) {
+    windowCards.push(deckCardHtml(items[i], i, items.length));
   }
-  return `<div class="deck-stage" id="deckStage">${windowCards.join("")}</div>
-    <p class="muted" style="text-align:center">${escapeAttr(ui("deckHint"))}</p>`;
+  return `<div class="deck-stage" id="deckStage">${windowCards.join("")}<div class="deck-progress" aria-hidden="true"><i></i></div></div>
+    <p class="muted deck-hint" style="text-align:center">${escapeAttr(ui("deckHint"))}</p>`;
+}
+
+function deckRestPose(depth) {
+  if (depth < 0) return { y: -86, scale: 0.97, opacity: 0, z: 28, rx: 6 };
+  return {
+    y: depth * 14,
+    scale: 1 - depth * 0.028,
+    opacity: depth === 0 ? 1 : 0.92,
+    z: 20 - depth,
+    rx: 0
+  };
+}
+
+function applyDeckPose(card, pose, animate) {
+  if (!card) return;
+  card.style.transition = animate ? "" : "none";
+  card.style.transform = `translateY(${pose.y}px) scale(${pose.scale}) rotateX(${pose.rx || 0}deg)`;
+  card.style.opacity = String(pose.opacity);
+  card.style.zIndex = String(pose.z);
+}
+
+function deckCards(stage) {
+  return [...stage.querySelectorAll(".deck-card")];
+}
+
+function deckCardAt(stage, index) {
+  return stage.querySelector(`.deck-card[data-deck-i="${index}"]`);
+}
+
+function setDeckProgressCue(stage, progress) {
+  const bar = stage.querySelector(".deck-progress i");
+  if (!bar) return;
+  const amount = Math.min(1, Math.abs(progress));
+  bar.style.transform = `scaleX(${amount})`;
+  bar.style.opacity = amount ? "1" : "0";
+  stage.dataset.deckProgress = progress.toFixed(3);
+}
+
+function paintDeckProgress(stage, progress) {
+  const index = STATE.deckIndex || 0;
+  const animate = stage.classList.contains("is-animating");
+  const next = Math.max(0, Math.min(1, progress));
+  const prev = Math.max(0, Math.min(1, -progress));
+  deckCards(stage).forEach(card => {
+    const i = Number(card.dataset.deckI);
+    const depth = i - index;
+    if (depth < 0) {
+      const from = deckRestPose(-1);
+      const to = deckRestPose(0);
+      applyDeckPose(card, {
+        y: from.y + (to.y - from.y) * prev,
+        scale: from.scale + (to.scale - from.scale) * prev,
+        opacity: stage.dataset.deckFlip === "prev" ? 1 : Math.min(1, prev * 2.6),
+        z: prev > 0.02 ? 30 : 8,
+        rx: from.rx * (1 - prev)
+      }, animate);
+      return;
+    }
+    if (depth === 0) {
+      if (next) {
+        const leaving = stage.dataset.deckFlip === "next";
+        applyDeckPose(card, {
+          y: (leaving ? -196 : -118) * next,
+          scale: 1 - 0.04 * next,
+          opacity: leaving ? Math.max(0, 1 - next * 1.35) : 1,
+          z: 26,
+          rx: -16 * next
+        }, animate);
+      } else if (prev) {
+        const back = deckRestPose(1);
+        applyDeckPose(card, {
+          y: back.y * prev,
+          scale: 1 - (1 - back.scale) * prev,
+          opacity: 1 - (1 - back.opacity) * prev,
+          z: 18,
+          rx: 6 * prev
+        }, animate);
+      } else {
+        applyDeckPose(card, deckRestPose(0), animate);
+      }
+      return;
+    }
+    const from = deckRestPose(depth);
+    const toward = next ? deckRestPose(depth - 1) : deckRestPose(depth + 1);
+    const t = next || prev;
+    const rising = next && depth === 1;
+    applyDeckPose(card, {
+      y: from.y + (toward.y - from.y) * t,
+      scale: from.scale + (toward.scale - from.scale) * t,
+      opacity: rising ? from.opacity + (1 - from.opacity) * t : from.opacity,
+      z: rising ? 22 : from.z,
+      rx: 0
+    }, animate);
+  });
+  setDeckProgressCue(stage, progress);
+  stage.dataset.deckMotion = progress > 0.02 ? "next" : progress < -0.02 ? "prev" : "rest";
+}
+
+function syncDeckWindow(stage, animate) {
+  const items = STATE.deckItems || [];
+  const index = STATE.deckIndex || 0;
+  const first = Math.max(0, index - 1);
+  const last = Math.min(items.length - 1, index + 4);
+  deckCards(stage).forEach(card => {
+    const i = Number(card.dataset.deckI);
+    if (i < first || i > last) card.remove();
+  });
+  for (let i = first; i <= last; i++) {
+    if (!deckCardAt(stage, i)) stage.insertAdjacentHTML("beforeend", deckCardHtml(items[i], i, items.length));
+  }
+  deckCards(stage).forEach(card => {
+    const depth = Number(card.dataset.deckI) - index;
+    card.dataset.deckRole = depth < 0 ? "prev" : depth === 0 ? "front" : "back";
+    applyDeckPose(card, deckRestPose(depth), !!animate);
+  });
+  const cue = stage.querySelector(".deck-progress");
+  if (cue) stage.appendChild(cue);
+  setDeckProgressCue(stage, 0);
+  stage.dataset.deckMotion = "rest";
+  const label = document.querySelector(".deck-page .detail-top .muted");
+  if (label && items.length) label.textContent = (index + 1) + " / " + items.length;
+}
+
+function bindDeckBookmarks(stage) {
+  stage.querySelectorAll("[data-bookmark]").forEach(btn => {
+    if (btn.dataset.deckBound) return;
+    btn.dataset.deckBound = "1";
+    btn.onclick = async ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const { src, id } = parseOpenKey(btn.dataset.bookmark);
+      await toggleBookmark(src, id);
+      btn.textContent = isBookmarked(src, id) ? "♥" : "♡";
+    };
+  });
 }
 
 function servingsPillsHtml(key, r) {
@@ -1107,46 +1242,120 @@ function fillSearchHits() {
 function bindDeck() {
   const stage = document.getElementById("deckStage");
   if (!stage) return;
-  let startY = 0, dy = 0, dragging = false;
-  const top = () => stage.querySelector(".deck-card");
-  const onStart = y => { dragging = true; startY = y; dy = 0; };
+  const FLIP_MS = 440;
+  const WHEEL_THRESHOLD = 86;
+  const TOUCH_THRESHOLD = 0.52;
+  let startY = 0, dy = 0, dragging = false, moved = false;
+  let wheelAcc = 0, wheelLocked = false, animating = false;
+  let idleTimer = 0, unlockTimer = 0;
+  syncDeckWindow(stage, false);
+  bindDeckBookmarks(stage);
+
+  const canFlip = dir => {
+    const items = STATE.deckItems || [];
+    if (dir > 0) return STATE.deckIndex < items.length - 1;
+    return STATE.deckIndex > 0;
+  };
+  const armDeckMotion = () => {
+    stage.classList.add("is-animating");
+    deckCards(stage).forEach(card => { card.style.transition = ""; });
+    void stage.offsetWidth;
+  };
+  const springHome = () => {
+    armDeckMotion();
+    syncDeckWindow(stage, true);
+    setTimeout(() => stage.classList.remove("is-animating"), FLIP_MS);
+  };
+  const commitFlip = dir => {
+    if (animating || !canFlip(dir)) {
+      springHome();
+      return;
+    }
+    animating = true;
+    stage.dataset.deckFlip = dir > 0 ? "next" : "prev";
+    stage.classList.toggle("is-next", dir > 0);
+    stage.classList.toggle("is-prev", dir < 0);
+    armDeckMotion();
+    paintDeckProgress(stage, dir > 0 ? 1 : -1);
+    deckCards(stage).forEach(card => { card.style.transition = ""; });
+    setTimeout(() => {
+      STATE.deckIndex += dir > 0 ? 1 : -1;
+      stage.classList.remove("is-animating", "is-next", "is-prev");
+      syncDeckWindow(stage, false);
+      bindDeckBookmarks(stage);
+      stage.dataset.deckFlip = "";
+      animating = false;
+    }, FLIP_MS);
+  };
+
+  const onStart = y => { dragging = true; moved = false; startY = y; dy = 0; };
   const onMove = y => {
-    if (!dragging) return;
+    if (!dragging || animating) return;
     dy = y - startY;
-    const card = top();
-    if (!card) return;
-    const rot = Math.max(-18, Math.min(18, dy / 12));
-    card.style.transform = `translateY(${dy}px) rotateX(${rot}deg)`;
+    if (Math.abs(dy) > 6) moved = true;
+    let progress = dy < 0 ? Math.min(1, -dy / 150) : -Math.min(1, dy / 150);
+    if ((progress > 0 && !canFlip(1)) || (progress < 0 && !canFlip(-1))) progress *= 0.28;
+    paintDeckProgress(stage, progress);
   };
   const onEnd = () => {
     if (!dragging) return;
     dragging = false;
-    const items = STATE.deckItems || [];
-    if (dy < -70 && STATE.deckIndex < items.length - 1) STATE.deckIndex++;
-    else if (dy > 70 && STATE.deckIndex > 0) STATE.deckIndex--;
-    else {
-      const card = top();
-      if (card && Math.abs(dy) < 8) {
+    const progress = dy < 0 ? Math.min(1, -dy / 150) : -Math.min(1, dy / 150);
+    if (!moved && Math.abs(dy) < 8) {
+      const card = deckCardAt(stage, STATE.deckIndex);
+      if (card) {
         const { src, id } = parseOpenKey(card.dataset.open);
         const href = recipeHref(src, id);
         rememberRecipeOrigin(href);
         location.hash = href;
-        return;
       }
+      return;
     }
-    render();
+    if (progress >= TOUCH_THRESHOLD && canFlip(1)) commitFlip(1);
+    else if (progress <= -TOUCH_THRESHOLD && canFlip(-1)) commitFlip(-1);
+    else springHome();
   };
-  stage.addEventListener("pointerdown", ev => { if (ev.target.closest("[data-bookmark]")) return; stage.setPointerCapture(ev.pointerId); onStart(ev.clientY); });
+  stage.addEventListener("pointerdown", ev => {
+    if (ev.target.closest("[data-bookmark]") || animating) return;
+    stage.setPointerCapture(ev.pointerId);
+    onStart(ev.clientY);
+  });
   stage.addEventListener("pointermove", ev => onMove(ev.clientY));
   stage.addEventListener("pointerup", onEnd);
   stage.addEventListener("pointercancel", onEnd);
-  bindWheelGesture(stage, dir => {
-    const items = STATE.deckItems || [];
-    if (dir > 0 && STATE.deckIndex < items.length - 1) STATE.deckIndex++;
-    else if (dir < 0 && STATE.deckIndex > 0) STATE.deckIndex--;
-    else return;
-    render();
-  });
+
+  const releaseWheelLock = () => {
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(() => { wheelLocked = false; wheelAcc = 0; }, 240);
+  };
+  stage.addEventListener("wheel", ev => {
+    const delta = wheelDelta(ev);
+    if (!delta) return;
+    ev.preventDefault();
+    if (animating || wheelLocked) {
+      releaseWheelLock();
+      return;
+    }
+    clearTimeout(idleTimer);
+    wheelAcc += delta;
+    let progress = Math.max(-1, Math.min(1, wheelAcc / WHEEL_THRESHOLD));
+    if ((progress > 0 && !canFlip(1)) || (progress < 0 && !canFlip(-1))) progress *= 0.28;
+    paintDeckProgress(stage, progress);
+    if (Math.abs(wheelAcc) >= WHEEL_THRESHOLD && ((wheelAcc > 0 && canFlip(1)) || (wheelAcc < 0 && canFlip(-1)))) {
+      const dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      wheelLocked = true;
+      commitFlip(dir);
+      releaseWheelLock();
+      return;
+    }
+    idleTimer = setTimeout(() => {
+      if (!animating && !wheelLocked && Math.abs(wheelAcc) < WHEEL_THRESHOLD) {
+        wheelAcc = 0;
+        springHome();
+      }
+    }, 170);
+  }, { passive: false });
 }
 
 function bindDetail() {
