@@ -49,7 +49,7 @@ function dishShape(type) {
   return "wok";
 }
 
-function emblemSvg(opts) {
+function legacyEmblemSvg(opts) {
   const o = opts || {};
   const type = o.type || "main";
   const cuisine = o.cuisine || "chinese";
@@ -135,6 +135,43 @@ function dishMarkup(shape, t, seed) {
     <ellipse cx="100" cy="104" rx="40" ry="10" fill="#fbf4e4" opacity="0.55"/>`;
 }
 
+// One reusable watercolor atlas (4×4) covers the ten existing dish types and
+// several common main-dish families. These are representative illustrations,
+// not photos of the exact finished recipe.
+const FOOD_ART_LAYOUT = {
+  main: 0, soup: 1, bread: 2, dessert: 3,
+  drink: 4, breakfast: 5, side: 6, salad: 7,
+  sauce: 8, snack: 9, noodle: 10, rice: 11,
+  dumpling: 12, meat: 13, fish: 14, vegetable: 15
+};
+
+function foodArtKind(opts) {
+  const o = opts || {};
+  const type = String(o.type || "").toLowerCase();
+  const name = [o.title, o.nameEn, o.nameZh, o.nameHant].filter(Boolean).join(" ").toLowerCase();
+  // Explicit categories take precedence over incidental ingredients.
+  if (["bread", "dessert", "drink", "breakfast", "salad", "sauce"].includes(type)) return type;
+  if (/\b(noodles?|ramen|udon|soba|spaghetti|pasta|linguine|vermicelli|tagliatelle|fettuccine|pho|phở|laksa)\b|面条|麵條|炒面|炒麵|拌面|拌麵|拉面|拉麵|米粉|河粉|粉丝|粉絲|意面|意麵|乌冬|烏冬|汤面|湯麵/.test(name)) return "noodle";
+  if (type === "soup") return "soup";
+  if (/\b(dumplings?|gyoza|pierogi|momo|wontons?|baozi|jiaozi|mantou|ravioli)\b|饺|餃|包子|馄饨|餛飩|烧卖|燒賣|小笼包|小籠包/.test(name)) return "dumpling";
+  if (type === "snack") return "snack";
+  if (type === "side") return "side";
+  if (/\b(rice|risotto|paella|pilaf|biryani|congee|jambalaya)\b|炒饭|炒飯|盖饭|蓋飯|米饭|米飯|粥|焖饭|燜飯/.test(name)) return "rice";
+  if (/\b(salmon|trout|cod|fish|tilapia|tuna|sardine|mackerel|bass|seafood|prawn|shrimp|lobster|crab)\b|鱼|魚|虾|蝦|蟹|海鲜|海鮮/.test(name)) return "fish";
+  if (/\b(chicken|turkey|duck|poultry)\b|鸡|雞|鸭|鴨/.test(name)) return "main";
+  if (/\b(beef|pork|steak|lamb|mutton|venison|veal|ribs|brisket|bacon|sausage|meat)\b|牛肉|猪肉|豬肉|羊肉|排骨|肉排|红烧肉|紅燒肉/.test(name)) return "meat";
+  if (/\b(tofu|vegetable|vegetarian|vegan|eggplant|aubergine|cabbage|broccoli|cauliflower|mushroom|carrot|beans?|lentil|potato|spinach)\b|豆腐|蔬菜|茄子|青菜|西兰花|西蘭花|白菜|土豆|蘑菇/.test(name)) return "vegetable";
+  return Object.prototype.hasOwnProperty.call(FOOD_ART_LAYOUT, type) ? type : "main";
+}
+
+function emblemSvg(opts) {
+  const kind = foodArtKind(opts);
+  const tile = FOOD_ART_LAYOUT[kind];
+  const x = (tile % 4) * 100 / 3;
+  const y = Math.floor(tile / 4) * 100 / 3;
+  return `<span class="emblem-svg food-illustration" data-art-kind="${kind}" aria-hidden="true" style="--food-x:${x}%;--food-y:${y}%"></span>`;
+}
+
 function cardBackSvg() {
   return `<svg class="card-back-svg" viewBox="0 0 240 340" aria-hidden="true">
     <rect x="8" y="8" width="224" height="324" rx="18" fill="#3a271b"/>
@@ -145,10 +182,7 @@ function cardBackSvg() {
       <circle cx="120" cy="170" r="46"/>
       <circle cx="120" cy="170" r="34"/>
     </g>
-    <g transform="translate(120 170)">
-      <path d="M0-22c10 8 16 8 22 0 0 16-8 28-22 34-14-6-22-18-22-34 6 8 12 8 22 0z" fill="#c6a45a"/>
-      <circle cx="0" cy="4" r="6" fill="#3a271b"/>
-    </g>
+    <image href="./img/apothecary-duo.png" x="78" y="128" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
     <text x="120" y="248" text-anchor="middle" fill="#e9d7ae" font-size="11" letter-spacing="2">APOTHECARY</text>
   </svg>`;
 }
