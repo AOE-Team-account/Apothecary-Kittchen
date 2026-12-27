@@ -66,7 +66,22 @@ let STATE = {
   customDraft: null,
   libCustomOnly: false,
   customDeleting: null,
-  customMsg: ""
+  customMsg: "",
+  homeFilter: "daily",
+  shuffleStub: null,
+  shuffleCount: 0,
+  shuffleBack: false,
+  shakeOn: false,
+  searchQ: "",
+  deckKey: "",
+  deckItems: [],
+  deckIndex: 0,
+  cookIndex: null,
+  cookScale: 1,
+  cookSpeak: false,
+  notesOpen: false,
+  lowCalOn: {},
+  beautyView: false
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -305,8 +320,13 @@ function route() {
   const parts = h.split("/").filter(Boolean);
   if (parts[0] === "recipe" && parts[1]) return { name: "recipe", id: parts[1] };
   if (parts[0] === "library") return { name: "library" };
+  if (parts[0] === "book" && parts[1]) return { name: "book", id: decodeURIComponent(parts.slice(1).join("/")) };
+  if (parts[0] === "deck" && parts[1]) return { name: "deck", id: decodeURIComponent(parts.slice(1).join("/")) };
   if (parts[0] === "lib" && parts[1]) return { name: "lib", id: parts[1] };
   if (parts[0] === "custom" && parts[1]) return { name: "custom", id: parts[1], edit: parts[2] === "edit" };
+  if (parts[0] === "cook" && parts[1] && parts[2]) return { name: "cook", src: parts[1], id: parts[2] };
+  if (parts[0] === "done" && parts[1] && parts[2]) return { name: "done", src: parts[1], id: parts[2] };
+  if (parts[0] === "cabinet") return { name: "cabinet" };
   if (parts[0] === "plan") return { name: "plan" };
   if (parts[0] === "setup") return { name: "setup" };
   if (parts[0] === "pantry") return { name: "pantry" };
@@ -469,34 +489,49 @@ function organLine(organs) {
 
 function render() {
   customBeforeRender();
-  document.body.className = "lang-" + lang();
   const r = route();
   customAfterRoute(r);
-  document.getElementById("topbar").innerHTML = renderTopbar();
-  document.getElementById("mast").innerHTML = renderMast();
-  document.getElementById("shelf").innerHTML = renderShelf(r.name === "lib" || r.name === "custom" ? "library" : r.name);
+  const immersive = ["recipe", "lib", "cook", "done"].includes(r.name) || (r.name === "custom" && !r.edit && r.id !== "new");
+  const wide = ["plan", "list", "prices", "pantry", "setup", "sources", "cabinet"].includes(r.name) || (r.name === "custom" && (r.edit || r.id === "new"));
+  document.body.className = "lang-" + lang() + " kittchen-shell" + (wide ? " wide-page" : "") + (immersive && r.name !== "cook" && r.name !== "done" ? " detail-mode" : "") + (r.name === "cook" || r.name === "done" ? " cook-mode" : "") + (r.name === "home" ? " home-page" : "") + (r.name === "library" || r.name === "book" ? " shelf-page" : "") + (r.name === "deck" ? " deck-mode" : "");
+  document.getElementById("topbar").innerHTML = typeof renderKTopbar === "function" ? renderKTopbar(r.name) : renderTopbar();
+  document.getElementById("mast").innerHTML = "";
+  document.getElementById("shelf").innerHTML = typeof renderKBottom === "function" ? renderKBottom(r.name) : renderShelf(r.name === "lib" || r.name === "custom" ? "library" : r.name);
   const root = document.getElementById("app");
   // Round 9b: a route change closes any open sheet and earns the new
   // screen its entrance transition; same-screen re-renders (typing in a
   // search box, toggling a filter) stay still.
-  const pageKey = r.name + ":" + (r.id || "");
+  const pageKey = r.name + ":" + (r.id || "") + ":" + (r.src || "");
   const pageChanged = pageKey !== STATE._pageKey;
-  if (pageChanged) { STATE._pageKey = pageKey; STATE.openSheet = null; }
-  if (r.name === "home") root.innerHTML = renderHome();
+  if (pageChanged) {
+    STATE._pageKey = pageKey;
+    STATE.openSheet = null;
+    STATE.notesOpen = false;
+    if (r.name !== "cook") STATE.cookIndex = null;
+    if (r.name !== "done") STATE.beautyView = false;
+  }
+  if (r.name === "home") root.innerHTML = typeof renderHomeShuffle === "function" ? renderHomeShuffle() : renderHome();
+  else if (r.name === "cabinet") root.innerHTML = renderHome();
   else if (r.name === "recipe") root.innerHTML = renderRecipe(r.id);
   else if (r.name === "library") root.innerHTML = renderLibrary();
+  else if (r.name === "book") root.innerHTML = renderCarousel(r.id);
+  else if (r.name === "deck") root.innerHTML = renderDeck(r.id);
   else if (r.name === "lib") root.innerHTML = renderLibRecipe(r.id);
   else if (r.name === "custom") root.innerHTML = renderCustomPage(r);
+  else if (r.name === "cook") root.innerHTML = renderCook(r.src, r.id);
+  else if (r.name === "done") root.innerHTML = renderDone(r.src, r.id);
   else if (r.name === "plan") root.innerHTML = renderPlan();
   else if (r.name === "setup") root.innerHTML = renderSetup();
   else if (r.name === "pantry") root.innerHTML = renderPantry();
   else if (r.name === "list") root.innerHTML = renderList();
   else if (r.name === "prices") root.innerHTML = renderPrices();
   else if (r.name === "sources") root.innerHTML = renderSources();
-  root.innerHTML += `<div class="foot-links">
+  if (!immersive) {
+    root.innerHTML += `<div class="foot-links">
     <a class="foot-pill" href="#/sources">${pawSvg()}<span>${tr("navSources")}</span></a>
     <a class="foot-pill" href="https://github.com/AOE-Team-account/Apothecary-Kittchen/issues" target="_blank" rel="noopener">${pawSvg()}<span>${tr("reportError")}</span></a>
   </div>`;
+  }
   if (pageChanged) {
     // Entrance transition on real navigation only; the class is
     // stripped once it has run so no transform lingers on the panel
@@ -506,6 +541,7 @@ function render() {
     setTimeout(() => entered.forEach(el => el.classList.remove("page-in")), 400);
   }
   bind();
+  if (typeof bindViews === "function") bindViews();
 }
 
 // Little paw print for the footer pills (round 7): drawn, not a font glyph.
@@ -1049,7 +1085,7 @@ async function loadLibIndex() {
   }
   STATE.libLoading = false;
   const r = route();
-  if (["library", "lib", "plan", "list", "setup"].includes(r.name)) render();
+  if (["library", "lib", "plan", "list", "setup", "home", "book", "deck", "cook", "done"].includes(r.name)) render();
 }
 
 async function loadLibChunk(no) {
@@ -1063,7 +1099,7 @@ async function loadLibChunk(no) {
     STATE.libChunks[no] = [];
   }
   STATE.libChunkLoading[no] = false;
-  if (["lib", "plan", "list"].includes(route().name)) render();
+  if (["lib", "plan", "list", "cook", "done"].includes(route().name)) render();
 }
 
 function libItemName(it) {
@@ -1142,9 +1178,13 @@ function libResultsHtml() {
 
 function updateLibResults() {
   const el = document.getElementById("libResults");
-  if (!el) return;
-  el.innerHTML = libResultsHtml();
+  if (!el) {
+    if (route().name === "library") render();
+    return;
+  }
+  el.innerHTML = typeof libDeckPreviewHtml === "function" ? libDeckPreviewHtml() : libResultsHtml();
   bindLibMore();
+  if (typeof bindViews === "function") bindViews();
 }
 
 function bindLibMore() {
@@ -1210,6 +1250,7 @@ function syncKcalUi() {
 }
 
 function renderLibrary() {
+  if (typeof renderBookshelf === "function") return renderBookshelf();
   if (!STATE.libIndex && !STATE.libLoading) loadLibIndex();
   if (!STATE.libIndex) {
     return `<div class="panel">
@@ -1734,7 +1775,17 @@ function bind() {
   if (type) type.onchange = ev => { STATE.type = ev.target.value; render(); };
   // Library filters update only the results shelf, so the search box keeps focus.
   const libQ = document.getElementById("libQ");
-  if (libQ) libQ.oninput = ev => { STATE.libQ = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
+  if (libQ) libQ.oninput = ev => {
+    STATE.libQ = ev.target.value;
+    STATE.libLimit = 120;
+    STATE.deckIndex = 0;
+    const filtering = !!(STATE.libQ || STATE.libCuisine || STATE.libType || STATE.libNature || STATE.libMaxKcal || STATE.libCustomOnly);
+    if (route().name === "library" && filtering && !document.getElementById("libResults")) {
+      render();
+      const nq = document.getElementById("libQ");
+      if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
+    } else updateLibResults();
+  };
   const libCuisine = document.getElementById("libCuisine");
   if (libCuisine) libCuisine.onchange = ev => { STATE.libCuisine = ev.target.value; STATE.libLimit = 120; updateLibResults(); };
   const libType = document.getElementById("libType");
