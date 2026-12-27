@@ -344,14 +344,20 @@ function shufflePool() {
   return out;
 }
 
-function pickShuffleCard(forceNew) {
-  const pool = shufflePool();
+function pickShuffleCard(forceNew, suppliedPool) {
+  const pool = suppliedPool || shufflePool();
   if (!pool.length) { STATE.shuffleStub = null; return null; }
   if (!forceNew && STATE.shuffleStub) {
     const still = pool.find(p => p.src === STATE.shuffleStub.src && p.id === STATE.shuffleStub.id);
     if (still) return still;
   }
-  const pick = pool[Math.floor(Math.random() * pool.length)];
+  let index = Math.floor(Math.random() * pool.length);
+  // A draw should reveal a new card whenever at least two choices exist.
+  if (forceNew && pool.length > 1 && STATE.shuffleStub &&
+      pool[index].src === STATE.shuffleStub.src && pool[index].id === STATE.shuffleStub.id) {
+    index = (index + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+  }
+  const pick = pool[index];
   STATE.shuffleStub = pick;
   STATE.shuffleCount = (STATE.shuffleCount || 0) + 1;
   return pick;
@@ -366,7 +372,7 @@ function cardFrontHtml(stub, opts) {
       <span>${escapeAttr(idx || ((tr("types." + stub.type) || stub.type) + " · " + cuisineLabel(stub.cuisine)))}</span>
       <button type="button" class="bookmark-btn" data-bookmark="${escapeAttr(stub.src + ":" + stub.id)}" aria-label="${escapeAttr(tr("favorites"))}">${marked ? "♥" : "♡"}</button>
     </div>
-    <div class="card-art">${emblemSvg({ id: stub.id, type: stub.type, cuisine: stub.cuisine, nature: stub.nature, title: stub.title })}</div>
+    <div class="card-art">${emblemSvg({ id: stub.id, type: stub.type, cuisine: stub.cuisine, nature: stub.nature, title: stub.title, nameEn: stub.nameEn, nameZh: stub.nameZh, nameHant: stub.nameHant })}</div>
     <div class="card-titles">
       <p class="en-name">${escapeAttr(names.primary)}</p>
       ${names.secondary ? `<p class="zh-name">${escapeAttr(names.secondary)}</p>` : ""}
@@ -386,8 +392,8 @@ function renderHomeShuffle() {
     ["custom", ui("pillCustom")]
   ].map(([k, label]) => `<button type="button" class="pill ${STATE.homeFilter === k ? "active" : ""}" data-home-filter="${k}">${escapeAttr(label)}</button>`).join("");
   const stack = stub ? `<div class="shuffle-stage" id="shuffleStage">
-      <div class="shuffle-card" style="transform: translateY(14px) scale(0.94); opacity:0.45; z-index:1">${cardBackSvg()}</div>
-      <div class="shuffle-card" style="transform: translateY(8px) scale(0.97); opacity:0.7; z-index:2">${cardBackSvg()}</div>
+      <div class="shuffle-card" style="transform: translateY(22px) scale(0.96); opacity:0.85; z-index:1">${cardBackSvg()}</div>
+      <div class="shuffle-card" style="transform: translateY(11px) scale(0.98); opacity:0.95; z-index:2">${cardBackSvg()}</div>
       <article class="shuffle-card ${STATE.shuffleBack ? "is-back" : ""}" id="topShuffleCard" data-open="${escapeAttr(stub.src + ":" + stub.id)}" style="z-index:3">
         ${cardFrontHtml(stub, { indexLabel: (STATE.shuffleCount || 1) + " / " + pool.length })}
       </article>
@@ -862,7 +868,7 @@ function renderRecipe(id) {
   const ings = checkableIngredientsHtml(r.ingredients, scale, i => i.note ? txt(i.note) : "", "cur", r.id);
   const steps = (r.steps || []).map((s, i) => `<li><span class="num">${i + 1}</span><div>${txt(s.text)}</div></li>`).join("");
   return detailChromeStart("cur", r.id) + `
-    <div class="detail-hero">${emblemSvg({ id: r.id, type: r.category, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name) })}</div>
+    <div class="detail-hero">${emblemSvg({ id: r.id, type: r.category, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name), nameEn: r.name && r.name.en, nameZh: r.name && r.name["zh-Hans"], nameHant: r.name && r.name["zh-Hant"] })}</div>
     <div class="detail-body">
       <img class="red-chop" src="./img/shop-chop@2x.png" alt="">
       <h1 class="zh-title">${txt(r.name)}</h1>
@@ -926,7 +932,7 @@ function renderLibRecipe(id) {
     ? `<div class="badge-row"><span class="badge extrap">${tr("extrapolated")}</span></div><p class="extrap-note">${tr("extrapolatedNote")}</p>`
     : `<div class="badge-row"><span class="badge">${tr("loreTag")}</span></div>`;
   return detailChromeStart("lib", r.id) + `
-    <div class="detail-hero">${emblemSvg({ id: r.id, type: r.type, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name) })}</div>
+    <div class="detail-hero">${emblemSvg({ id: r.id, type: r.type, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name), nameEn: r.name && r.name.en, nameZh: r.name && r.name["zh-Hans"], nameHant: r.name && r.name["zh-Hant"] })}</div>
     <div class="detail-body">
       <h1 class="zh-title">${escapeAttr(txt(r.name))}</h1>
       <p class="muted">${escapeAttr(cuisineLabel(r.cuisine))} · ${tr("types." + r.type) || r.type} · ${(r.steps || []).length} ${tr("steps")}</p>
@@ -1091,7 +1097,7 @@ function renderDone(src, id) {
 }
 
 function renderKTopbar(page) {
-  return `<a class="k-iconbtn" href="#/custom/new" aria-label="${escapeAttr(tr("custom.add"))}"><img src="./img/fox-small.svg" alt=""></a>
+  return `<a class="k-iconbtn k-brand-mark" href="#/custom/new" aria-label="${escapeAttr(tr("custom.add"))}"><img src="./img/apothecary-duo.png" alt=""></a>
     <div class="k-title"><strong>${tr("shopName")}</strong><span>${tr("shopNameEn")}</span></div>
     <button type="button" class="k-iconbtn" id="searchOpen" aria-label="${escapeAttr(tr("search"))}"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3b28" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
     <button type="button" class="k-iconbtn" id="settingsOpen" aria-label="${escapeAttr(ui("settings"))}"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3b28" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></svg></button>
@@ -1136,18 +1142,82 @@ function parseOpenKey(key) {
   return { src, id: rest.join(":") };
 }
 
-function drawNewCard() {
+// Keep the same node and the same deck during the entire draw. The face is
+// replaced only when the back is facing the viewer; no timeout re-renders it
+// mid-animation. Locks are attached to the current card, so navigation can
+// safely discard an old animation without mutating the new screen.
+async function drawNewCard() {
   const card = document.getElementById("topShuffleCard");
-  if (card) {
-    card.classList.add("fly");
-    STATE.shuffleBack = true;
-    card.classList.add("is-back");
+  if (!card || card.classList.contains("is-shuffling") || route().name !== "home") return;
+  const pool = shufflePool();
+  if (!pool.length) return;
+  const stage = document.getElementById("shuffleStage");
+  const button = document.getElementById("drawCard");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const current = () => card.isConnected && document.getElementById("topShuffleCard") === card && route().name === "home";
+  const reveal = () => {
+    if (!current()) return false;
+    const stub = pickShuffleCard(true, pool);
+    if (!stub) return false;
+    const label = (STATE.shuffleCount || 1) + " / " + pool.length;
+    const next = document.createElement("template");
+    next.innerHTML = cardFrontHtml(stub, { indexLabel: label });
+    // Keep the illustrated back itself stable while inserting the new face.
+    card.querySelector(".face").replaceWith(next.content.querySelector(".face"));
+    card.dataset.open = stub.src + ":" + stub.id;
+    const count = document.querySelector(".shake-bar .idx");
+    if (count) count.textContent = label;
+    bindBookmarkButtons(card);
+    return true;
+  };
+
+  card.classList.add("is-shuffling");
+  if (stage) stage.setAttribute("aria-busy", "true");
+  if (button) button.disabled = true;
+  const pose = (y, z, turn, scale) => "translate3d(0," + y + "px,0) rotateZ(" + z + "deg) rotateY(" + turn + "deg) scale(" + scale + ")";
+  let animation;
+  let revealed = false;
+  const phase = async (frames, options) => {
+    animation = card.animate(frames, { ...options, fill: "forwards" });
+    await animation.finished;
+    if (!current()) return false;
+    card.style.transform = frames[frames.length - 1].transform;
+    animation.cancel();
+    animation = null;
+    return true;
+  };
+  try {
+    if (reduced || typeof card.animate !== "function") {
+      revealed = reveal();
+      return;
+    }
+    // Lift with a small tilt, turning over to show the illustrated back.
+    if (!await phase([
+      { transform: pose(0, 0, 0, 1), offset: 0 },
+      { transform: pose(-10, -2.8, 64, .985), offset: .42 },
+      { transform: pose(-14, -2.2, 180, .97), offset: 1 }
+    ], { duration: 320, easing: "cubic-bezier(.38,.02,.55,1)" })) return;
+
+    // A short, continuous second half of the flip carries the new card face
+    // down onto the deck, then gently settles without an abrupt bounce.
+    revealed = reveal();
+    if (!revealed) return;
+    await phase([
+      { transform: pose(-14, -2.2, 180, .97), offset: 0 },
+      { transform: pose(-6, 1.1, 318, .995), offset: .72 },
+      { transform: pose(0, 0, 360, 1), offset: 1 }
+    ], { duration: 390, easing: "cubic-bezier(.20,.68,.24,1)" });
+  } catch (_) {
+    // A browser or route can cancel Web Animations at any moment. A still
+    // connected card remains usable, and only one recipe is drawn.
+    if (!revealed && current()) reveal();
+  } finally {
+    if (animation) animation.cancel();
+    card.style.removeProperty("transform");
+    card.classList.remove("is-shuffling");
+    if (stage) stage.removeAttribute("aria-busy");
+    if (button) button.disabled = false;
   }
-  setTimeout(() => {
-    pickShuffleCard(true);
-    STATE.shuffleBack = false;
-    render();
-  }, 420);
 }
 
 function bindViews() {
@@ -1185,7 +1255,7 @@ function bindViews() {
   if (drawCard) drawCard.onclick = () => drawNewCard();
   const topCard = document.getElementById("topShuffleCard");
   if (topCard) topCard.onclick = ev => {
-    if (ev.target.closest("[data-bookmark]")) return;
+    if (topCard.classList.contains("is-shuffling") || ev.target.closest("[data-bookmark]")) return;
     const { src, id } = parseOpenKey(topCard.dataset.open);
     const href = recipeHref(src, id);
     rememberRecipeOrigin(href);
@@ -1223,8 +1293,13 @@ function bindViews() {
   bindDetail();
   bindCook();
 
-  document.querySelectorAll("[data-bookmark]").forEach(btn => btn.onclick = async ev => {
+  bindBookmarkButtons(document);
+}
+
+function bindBookmarkButtons(root) {
+  root.querySelectorAll("[data-bookmark]").forEach(btn => btn.onclick = async ev => {
     ev.preventDefault(); ev.stopPropagation();
+    if (btn.closest(".is-shuffling")) return;
     const { src, id } = parseOpenKey(btn.dataset.bookmark);
     await toggleBookmark(src, id);
     render();

@@ -1,0 +1,396 @@
+/* Apothecary Kittchen — quiet heirloom edition.
+ * Presentation only: preserves app routes, recipes, storage and translations. */
+:root {
+  --parchment: #ede8df;
+  --parchment-2: #e4dbce;
+  --paper: #faf7f0;
+  --paper-edge: #d9cdbd;
+  --cream: #fcfaf5;
+  --wood: #42332c;
+  --wood-mid: #60483a;
+  --wood-light: #8f7056;
+  --ink: #342d28;
+  --ink-soft: #574c43;
+  --muted: #75695d;
+  --gold: #b39a70;
+  --gold-deep: #806747;
+  --celadon: #78866c;
+  --celadon-pale: #e1e7d9;
+  --clay: #9b6154;
+  --cinnabar: #9b4d44;
+  --cold: #577487;
+  --cool: #527b71;
+  --neutral: #786f5f;
+  --warm: #9b683b;
+  --hot: #a45045;
+  --shadow: rgba(66, 48, 34, .13);
+  --ak-line: #d4c8b8;
+  --ak-linen: repeating-linear-gradient(0deg, rgba(82,63,47,.035) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(82,63,47,.026) 0 1px, transparent 1px 5px);
+  --ak-paper: linear-gradient(120deg, rgba(255,255,255,.55), transparent 70%), var(--paper);
+}
+body.kittchen-shell {
+  background: radial-gradient(ellipse at 50% 0%, #f8f5ef 0%, transparent 65%), var(--parchment);
+  color: var(--ink);
+}
+body::before { opacity: .035; }
+body.kittchen-shell .frame {
+  max-width: 620px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+body.kittchen-shell.wide-page .frame,
+body.kittchen-shell.shelf-page .frame { max-width: 1120px; padding-inline: 20px; }
+body.kittchen-shell .topbar {
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  gap: 10px;
+  background: #f8f4ed;
+  border: 0;
+  border-bottom: 1px solid var(--ak-line);
+  border-radius: 0;
+  box-shadow: 0 3px 12px rgba(66,48,34,.045);
+}
+.k-title strong { color: var(--cinnabar); font-size: clamp(17px, 3vw, 23px); letter-spacing: .015em; font-weight: 600; }
+.k-title span { color: var(--gold-deep); margin-top: 4px; font-size: 10px; letter-spacing: .19em; }
+.k-iconbtn {
+  background: var(--cream);
+  box-shadow: none;
+  border: 1px solid var(--ak-line);
+  color: var(--wood);
+  transition: background .18s, border-color .18s;
+}
+.k-iconbtn:hover { background: #eee8dd; border-color: #b9a88f; }
+.k-bottom, body.shelf-page .k-bottom, body.wide-page .k-bottom {
+  width: min(610px, calc(100% - 28px));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  border: 1px solid #715645;
+  border-radius: 13px;
+  background: var(--ak-linen), #574235;
+  box-shadow: 0 6px 24px rgba(55,38,27,.18);
+  padding: 6px;
+  gap: 5px;
+}
+.k-bottom a, .k-bottom button { color: #f4eee5; min-height: 52px; border-radius: 8px; font-size: 12px; }
+.k-bottom a.active, .k-bottom button.active {
+  color: #3f3025;
+  background: #d5c1a0;
+  box-shadow: inset 0 0 0 1px #e5d4b8;
+}
+.k-bottom a:hover:not(.active), .k-bottom button:hover:not(.active) { background: #695246; }
+.k-more { background: var(--paper); border-color: var(--ak-line); box-shadow: 0 6px 26px var(--shadow); border-radius: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); }
+.k-more a { background: #f0ebe2; border-radius: 6px; border: 1px solid #e4d9c9; }
+body.lang-en h1, body.lang-en h2, body.lang-en h3, body.lang-en .shelf-head p { font-family: var(--font-en); letter-spacing: 0; }
+.home-hero { padding: 24px 20px 8px; }
+.home-greet {
+  margin: 0 0 17px;
+  font-size: clamp(30px, 6vw, 42px);
+  font-weight: 500;
+  line-height: 1.13;
+  letter-spacing: -.015em;
+}
+.pill-row { padding-bottom: 5px; }
+body.kittchen-shell .btn, .pill, .lang-switch button, .cook-foot button, .foot-pill, .open-manual {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--ak-line);
+  border-radius: 7px;
+  box-shadow: none;
+  padding: 10px 14px;
+  min-height: 36px;
+  line-height: 1.2;
+  transition: background .15s, border-color .15s;
+}
+body.kittchen-shell .btn:hover, .pill:hover, .lang-switch button:hover { background: #ede6da; }
+body.kittchen-shell .btn.primary, .pill.active, .serve-pills button.active,
+.lang-switch button.active, .cook-foot .next, .open-manual {
+  background: #b69d76;
+  color: #30261d;
+  border-color: #a78e66;
+}
+body.kittchen-shell .btn.danger { background: var(--cinnabar); color: var(--cream); border-color: var(--cinnabar); }
+body.kittchen-shell .btn.linklike { background: transparent; border: 0; text-decoration: underline; }
+.drawer, .chip {
+  box-shadow: none; border-radius: 5px; padding: 8px 12px;
+  min-height: 34px; border: 1px solid transparent;
+}
+.drawer.active, .chip.active { box-shadow: 0 0 0 2px var(--cream), 0 0 0 3px var(--wood); }
+.drawer[data-libnature="mixed"], .drawer[data-cnature="mixed"], .drawer[data-nature="mixed"] { background: linear-gradient(100deg, var(--cold) 22%, #786c61 50%, var(--warm) 85%); }
+.shuffle-stage { height: clamp(310px, 47vh, 440px); margin: 4px 16px 0; }
+.shuffle-card { border-radius: 12px; box-shadow: 0 6px 13px rgba(66,48,34,.16), 0 2px 0 #b5a28a; }
+.shuffle-card .face, .shuffle-card .back { border-radius: 12px; }
+.shuffle-card .face, .deck-card {
+  border: 1px solid #cbbca5;
+  background: var(--ak-linen), var(--ak-paper);
+  padding: 20px;
+}
+.shuffle-card .face::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid #ddcfba; border-radius: 7px; pointer-events: none;
+}
+.card-kicker { font-size: 12px; letter-spacing: .04em; }
+.card-art .emblem-svg, .card-art img { width: auto; height: 100%; max-width: min(68%, 235px); max-height: 235px; object-fit: contain; }
+.card-titles { text-align: center; padding: 5px 0 7px; }
+.card-titles .en-name { font-size: clamp(24px, 5vw, 31px); font-weight: 600; }
+.card-titles .zh-name { font-size: 17px; color: var(--muted); margin-top: 3px; }
+.shake-bar { background: var(--paper); border: 1px solid var(--ak-line); box-shadow: 0 2px 4px rgba(66,48,34,.05); border-radius: 10px; margin-top: 6px; }
+.switch { background: #bdb3a1; }
+.switch.on { background: var(--celadon); }
+.shelf-page { padding: 24px 12px 18px; }
+.shelf-head { border-bottom: 1px solid var(--ak-line); margin-bottom: 18px; padding-bottom: 12px; }
+.shelf-head h2 { color: var(--gold-deep); font-size: 13px; letter-spacing: .16em; }
+.shelf-head p { margin: 5px 0 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.16; }
+body.kittchen-shell .lib-search-row { margin: 0 0 10px; }
+body.kittchen-shell .custom-toolbar { margin: 12px 0 18px; }
+body.kittchen-shell .filters-btn { margin: 0 0 10px; }
+.search-row input, select, textarea, .search-box input, .price-table input, .custom-edit input[type="text"], .custom-edit input[type="number"], .custom-edit textarea, .custom-edit select {
+  background: var(--cream);
+  border-color: var(--ak-line);
+  border-radius: 6px;
+  color: var(--ink);
+}
+input::placeholder, textarea::placeholder { color: #8a7e71; }
+.search-row input, select { min-height: 42px; }
+.kcal-filter { background: #f5f0e7; border-color: var(--ak-line); border-radius: 7px; }
+.wood-shelf {
+  margin: 0 0 22px;
+  padding: 0 10px 0;
+  border-radius: 9px 9px 5px 5px;
+  border: 1px solid #80644e;
+  background: var(--ak-linen), linear-gradient(180deg, #5c4739 0%, #755a46 42%, #80634f 95%);
+  box-shadow: inset 0 5px 12px rgba(42,28,18,.15), 0 4px 7px rgba(66,48,34,.12);
+}
+.wood-shelf h3 {
+  margin: 0 -10px 0; padding: 12px 16px 10px;
+  font-size: 15px; font-weight: 500; color: #f1e7d7;
+  border-bottom: 1px solid rgba(226,208,180,.17);
+  letter-spacing: .02em;
+}
+body.lang-en .wood-shelf h3 { font-size: 19px; font-weight: 600; }
+.wood-shelf h3 span:last-child { font: 12px/1.5 var(--font-ui); color: #d8c5ab; align-self: center; }
+.spine-row { gap: 12px; padding: 13px 5px 6px; min-height: 0; scrollbar-color: #b8a087 #644c3c; scrollbar-width: thin; }
+.shelf-book { width: clamp(100px, 25vw, 133px); border-radius: 2px 5px 5px 2px; box-shadow: 2px 4px 8px rgba(34,22,14,.35); }
+.shelf-book::before, .cover:not(.cover-missing)::before { width: 4px; opacity: .35; }
+.shelf-book-count { right: 5px; bottom: 5px; background: rgba(48,37,30,.82); border: 1px solid rgba(247,237,221,.28); font-size: 10px; padding: 2px 5px; }
+.shelf-board { height: 9px; margin: 0 -10px; border-radius: 0 0 4px 4px; background: linear-gradient(180deg,#a18365 0%,#86684e 35%,#614a38 100%); box-shadow: 0 -1px 0 #b09779; }
+.cover { border: 1px solid var(--ak-line); background: var(--paper); box-shadow: 4px 8px 14px var(--shadow); }
+.deck-card { border-radius: 12px; box-shadow: 0 5px 12px var(--shadow), 0 2px 0 #c3b29b; }
+.panel, .card, .cook-stage, .search-box, .settings-sheet, .picker .box, .notes-sheet {
+  background: var(--ak-paper); border: 1px solid var(--ak-line); border-radius: 10px; box-shadow: 0 3px 12px rgba(66,48,34,.06);
+}
+.panel { padding: 23px; }
+.panel::after { border-radius: 6px; border-color: #e6ded2; inset: 6px; }
+.card.curated { box-shadow: 0 3px 12px var(--shadow); border-color: var(--gold); }
+.detail-foot, .cook-foot { background: #f3eee6; border-top: 1px solid var(--ak-line); }
+.detail-foot .cook-btn { background: var(--cinnabar); box-shadow: none; border-radius: 7px; }
+.ing-check, .search-hits a { border-bottom-color: var(--ak-line); }
+.pref-box { background: #f1ebe2; border: 1px solid var(--ak-line); border-radius: 7px; }
+.price-table { font-size: 14px; }
+.price-table th { color: #f7f1e7; background: #604a3c; font-weight: 500; padding: 10px 8px; }
+.price-table td { border-bottom-color: #ded5c8; padding: 10px 8px; }
+.price-table tbody tr:nth-child(even) td { background: #f1ece4; }
+.price-table input { padding: 7px 6px; }
+.price-table tr:hover td { background: #eae6dc; }
+.prov.estimate { background: #e8dcc8; color: #6e553c; }
+.totals, .cf-ing { background: #f0ebe3; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #82684a; outline-offset: 3px; }
+@media (min-width: 641px) {
+  body.kittchen-shell .filters-btn { display: none; }
+  .search-row.lib-filters { gap: 10px; margin-bottom: 12px; }
+  .kcal-filter { padding: 10px 14px; grid-template-columns: 1fr auto; column-gap: 15px; }
+  .kcal-filter-head, .kcal-filter-scale, .kcal-filter-hint { grid-column: 1 / -1; }
+  .kcal-filter input[type="range"] { grid-column: 1; grid-row: 2; }
+  .kcal-any { grid-column: 2; grid-row: 2; }
+  .shelf-book { width: 145px; }
+  .wood-shelf[data-shelf="special"] .spine-row { gap: 20px; }
+  .wood-shelf[data-shelf="special"] .shelf-book { width: clamp(140px, 17vw, 174px); }
+}
+@media (max-width: 640px) {
+  body.kittchen-shell.wide-page .frame, body.kittchen-shell.shelf-page .frame { padding-inline: 0; }
+  body.kittchen-shell .topbar { padding-inline: 10px; gap: 7px; }
+  .k-title span { font-size: 9px; }
+  .k-iconbtn { width: 38px; height: 38px; }
+  .k-bottom, body.shelf-page .k-bottom, body.wide-page .k-bottom { width: calc(100% - 16px); bottom: max(7px, env(safe-area-inset-bottom)); }
+  .filter-sheet { background: var(--paper); border-top: 1px solid var(--ak-line); }
+  .home-hero { padding: 17px 14px 6px; }
+  .shuffle-stage { margin-inline: 6px; }
+  .shuffle-card .face { padding: 15px; }
+  .shelf-page { padding: 18px 13px; }
+  .panel { padding: 16px; }
+  h2.section-title { flex-wrap: wrap; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-iconbtn, .btn, .pill { transition: none; }
+}
+
+/* The route and the section share a class; keep page padding on the section only. */
+body.kittchen-shell.shelf-page { padding: 0; }
+.shelf-head h2 { text-transform: none; font-size: clamp(25px, 3.8vw, 34px); font-weight: 600; letter-spacing: 0; color: var(--wood); }
+.shelf-head p { font: 14px/1.45 var(--font-ui); color: var(--muted); }
+body.lang-en .shelf-head p { font-family: var(--font-ui); }
+@media (max-width: 640px) {
+  .shelf-head { margin-bottom: 12px; padding-bottom: 8px; }
+  .shelf-head p { display: none; }
+  .shelf-head h2 { font-size: 27px; }
+  body.kittchen-shell .custom-toolbar { gap: 6px; margin: 2px 0 12px; }
+  .custom-toolbar .btn, .custom-toolbar .chip { font-size: 12px; padding: 8px 10px; min-height: 34px; }
+  .pill-row { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-height: 680px) and (max-width: 640px) {
+  .shuffle-stage { height: clamp(245px, 47vh, 320px); }
+  .shuffle-card { inset: 6px 18px 16px; }
+  .shake-bar { margin-bottom: 12px; }
+}
+
+/* Muted light-brown textile / illustrated recipe edition.
+   The same fabric appears on the page and the header. No botanical print. */
+:root {
+  --ak-fabric-color: #d5c1a0;
+  --ak-fabric: linear-gradient(rgba(213,193,160,.36), rgba(213,193,160,.36)), url("../img/plain-tan-linen.webp"), var(--ak-linen);
+  --paper: #fbf8f0;
+  --cream: #fffaf2;
+  --ak-line: #c6b196;
+}
+body.kittchen-shell {
+  background-color: var(--ak-fabric-color);
+  background-image: var(--ak-fabric);
+  background-size: auto, 540px 540px, auto, auto;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+body.kittchen-shell::before { opacity: .025; }
+body.kittchen-shell .topbar {
+  background-color: var(--ak-fabric-color);
+  background-image: var(--ak-fabric);
+  background-size: auto, 540px 540px, auto, auto;
+  background-position: 0 0;
+  border-bottom-color: #b49b7d;
+  box-shadow: 0 3px 9px rgba(66,48,34,.09);
+}
+.k-title strong { color: #773c35; }
+.k-title span { color: #654e38; }
+body.kittchen-shell .shelf-head { border-bottom-color: #bda486; }
+body.kittchen-shell .shelf-head p { color: #514235; }
+
+/* Ivory controls and paper cards stand distinctly above the tan cloth. */
+.k-brand-mark.k-iconbtn,
+body.kittchen-shell .k-iconbtn,
+body.kittchen-shell .btn:not(.danger):not(.linklike),
+body.kittchen-shell .pill,
+body.kittchen-shell .lang-switch button,
+body.kittchen-shell .cook-foot button,
+body.kittchen-shell .foot-pill {
+  background: var(--cream);
+  border-color: #bfa88a;
+  box-shadow: 0 1px 3px rgba(66,48,34,.09);
+}
+body.kittchen-shell .btn.primary,
+body.kittchen-shell .pill.active,
+body.kittchen-shell .serve-pills button.active,
+body.kittchen-shell .lang-switch button.active,
+body.kittchen-shell .cook-foot .next,
+body.kittchen-shell .open-manual {
+  background: #f3e5ce;
+  color: #3f3025;
+  border-color: #947957;
+  box-shadow: inset 0 -2px 0 #b49b7d, 0 1px 4px rgba(66,48,34,.10);
+}
+body.kittchen-shell .btn:not(.danger):not(.linklike):hover,
+body.kittchen-shell .pill:hover,
+body.kittchen-shell .k-iconbtn:hover { background: #f5ebdc; }
+body.kittchen-shell .shake-bar,
+body.kittchen-shell .panel,
+body.kittchen-shell .card,
+body.kittchen-shell .search-box,
+body.kittchen-shell .settings-sheet,
+body.kittchen-shell .filter-sheet { border-color: #c6b196; }
+
+.k-brand-mark.k-iconbtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(153,130,100,.40);
+  background: #f8f5ed;
+  padding: 2px;
+  overflow: hidden;
+}
+.k-brand-mark.k-iconbtn img { width: 100%; height: 100%; object-fit: contain; }
+.food-illustration {
+  display: inline-block;
+  width: 180px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex: none;
+  background-image: url("../img/food-watercolors.webp");
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  background-position: var(--food-x) var(--food-y);
+}
+.card-art { container-type: size; }
+.card-art .food-illustration {
+  width: min(95cqw, 97cqh, 260px);
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1 / 1;
+}
+.detail-hero .food-illustration { width: min(220px, 58vw); }
+.finish-art .food-illustration { width: min(280px, 76vw); }
+.cover-fallback .food-illustration { width: 120px; }
+.shuffle-card .face, .deck-card {
+  background: repeating-linear-gradient(0deg, rgba(92,74,55,.025) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(92,74,55,.025) 0 1px, transparent 1px 4px), linear-gradient(125deg,#fffdf7,#f8f1e5);
+}
+@media (max-width: 640px) {
+  body.kittchen-shell, body.kittchen-shell .topbar { background-size: auto, 410px 410px, auto, auto; }
+  .k-brand-mark.k-iconbtn { width: 44px; height: 44px; }
+}
+
+/* A category-neutral glass of water represents all beverages. */
+.food-illustration[data-art-kind="drink"] {
+  background-image: url("../img/glass-of-water.webp");
+  background-size: 100% 100%;
+  background-position: center;
+}
+
+@media (max-width: 640px) {
+  .home-hero .pill-row { flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
+  .home-hero .pill-row .pill { min-height: 34px; padding: 8px 9px; font-size: 12px; }
+  .shuffle-card .face { padding: 13px 15px; }
+  .card-kicker .bookmark-btn { min-height: 34px; }
+}
+@media (max-height: 680px) and (max-width: 640px) {
+  .shuffle-stage { height: 300px; }
+}
+
+/* Deck cards share the shuffle-card artwork layout, but have their own face. */
+.deck-card .face {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.deck-card .card-art { flex: 1 1 auto; min-height: 0; }
+.deck-card .card-titles { flex: none; }
+
+/* Continuous shuffle flip: maintain the deck, swap faces on the back side. */
+.shuffle-stage { perspective: 1400px; }
+#topShuffleCard { transform-origin: 50% 50%; }
+#topShuffleCard.is-shuffling {
+  transition: none !important;
+  will-change: transform;
+  pointer-events: none;
+}
+.shuffle-card > .face, .shuffle-card > .back {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.shuffle-card > .back { background: var(--wood); }
+.shuffle-card .card-back-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.shuffle-card:not(#topShuffleCard) {
+  background: var(--wood);
+  overflow: hidden;
+}
+#drawCard:disabled { cursor: wait; }
+@media (prefers-reduced-motion: reduce) {
+  #topShuffleCard.is-shuffling { will-change: auto; }
+}
