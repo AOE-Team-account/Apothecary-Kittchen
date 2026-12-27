@@ -4,6 +4,25 @@
 
 const BOOK_COLORS = ["#9c4034", "#5a3b28", "#8f6d2e", "#5f9084", "#5b7c9a", "#c4843c", "#7a5338", "#8aa78c"];
 
+function coverFileName(key) {
+  return String(key || "").replace(/:/g, "-").replace(/\s+/g, "-") + ".webp";
+}
+
+function coverSrc(key) {
+  const path = "./assets/covers/" + coverFileName(key);
+  return typeof assetUrl === "function" ? assetUrl(path) : path;
+}
+
+function shelfBookHtml(book, index) {
+  const label = book.title + ", " + book.count + " " + tr("resultsUnit");
+  const color = BOOK_COLORS[index % BOOK_COLORS.length];
+  return `<button type="button" class="shelf-book" data-book="${escapeAttr(book.key)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}" style="--book-fallback:${color}">
+    <span class="shelf-book-fallback">${escapeAttr(book.title)}</span>
+    <img src="${escapeAttr(coverSrc(book.key))}" alt="${escapeAttr(book.title)}" loading="lazy" decoding="async" />
+    <span class="shelf-book-count">${book.count}</span>
+  </button>`;
+}
+
 function ui(key) {
   const path = "ui." + key;
   const value = tr(path);
@@ -480,11 +499,8 @@ function renderBookshelf() {
   ];
   const shelves = groups.map(([g, label]) => {
     const row = books.filter(b => b.group === g);
-    const spines = row.map((b, i) => {
-      const color = BOOK_COLORS[i % BOOK_COLORS.length];
-      return `<button type="button" class="spine" data-book="${escapeAttr(b.key)}" style="background:${color}" title="${escapeAttr(b.title)}">${escapeAttr(b.title)}</button>`;
-    }).join("");
-    return `<section class="wood-shelf">
+    const spines = row.map((b, i) => shelfBookHtml(b, i)).join("");
+    return `<section class="wood-shelf" data-shelf="${escapeAttr(g)}">
       <h3><span>${escapeAttr(label)}</span><span>${row.length}</span></h3>
       <div class="spine-row">${spines}</div>
       <div class="shelf-board"></div>
@@ -561,10 +577,10 @@ function renderCarousel(bookKey) {
     const x = delta * 118;
     const scale = delta === 0 ? 1 : 0.82;
     const z = 10 - Math.abs(delta);
-    return `<article class="cover ${delta === 0 ? "front" : "side"}" data-book="${escapeAttr(b.key)}" style="transform: translateX(${x}px) scale(${scale}); z-index:${z}">
-      ${emblemSvg({ id: b.key, type: b.type, cuisine: b.cuisine, nature: b.nature, title: b.title })}
-      <h3>${escapeAttr(b.title)}</h3>
-      <small>${b.count} ${tr("resultsUnit")}</small>
+    return `<article class="cover ${delta === 0 ? "front" : "side"}" data-book="${escapeAttr(b.key)}" aria-label="${escapeAttr(b.title)}" style="transform: translateX(${x}px) scale(${scale}); z-index:${z}">
+      <span class="cover-fallback">${emblemSvg({ id: b.key, type: b.type, cuisine: b.cuisine, nature: b.nature, title: b.title })}<h3>${escapeAttr(b.title)}</h3></span>
+      <img src="${escapeAttr(coverSrc(b.key))}" alt="${escapeAttr(b.title)}" loading="lazy" decoding="async" />
+      <span class="shelf-book-count">${b.count}</span>
     </article>`;
   }).join("");
   const book = books[idx] || { title: bookKey, key: bookKey, count: 0 };
@@ -1045,6 +1061,12 @@ function bindViews() {
 
   document.querySelectorAll("[data-book]").forEach(el => el.onclick = () => {
     location.hash = "#/book/" + encodeURIComponent(el.dataset.book);
+  });
+  document.querySelectorAll(".shelf-book img, .cover img").forEach(img => {
+    img.addEventListener("error", () => {
+      const host = img.closest(".shelf-book, .cover");
+      if (host) host.classList.add("cover-missing");
+    });
   });
   const coverPrev = document.getElementById("coverPrev");
   const coverNext = document.getElementById("coverNext");
