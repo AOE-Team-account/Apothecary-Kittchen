@@ -201,6 +201,7 @@ body.lang-zh-Hant .home-greet { font-family: var(--font-zh-trad); }
   perspective: 1200px;
   touch-action: none;
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 .shuffle-card {
   position: absolute;
@@ -386,6 +387,8 @@ body.lang-zh-Hant .card-titles .zh-name { font-family: var(--font-zh-trad); }
   height: 340px;
   perspective: 1000px;
   margin: 8px 0 16px;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 .cover {
   position: absolute;
@@ -440,6 +443,7 @@ body.lang-zh-Hant .card-titles .zh-name { font-family: var(--font-zh-trad); }
   perspective: 1400px;
   touch-action: none;
   overflow: visible;
+  overscroll-behavior: contain;
 }
 .deck-card {
   position: absolute;
@@ -579,6 +583,7 @@ body.kittchen-shell.deck-mode .foot-links { display: none; }
 }
 .seg-bar i.on { background: var(--cinnabar); }
 .cook-step-label { padding: 0 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cook-page { overscroll-behavior: contain; }
 .cook-stage {
   margin: 8px 16px;
   min-height: 220px;
@@ -588,6 +593,7 @@ body.kittchen-shell.deck-mode .foot-links { display: none; }
   border: 1px solid #e2cc96;
   border-radius: 18px;
   overflow: hidden;
+  touch-action: none;
 }
 .cook-anim { width: min(280px, 80vw); }
 .cook-anim svg { width: 100%; height: auto; display: block; }

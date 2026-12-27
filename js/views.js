@@ -36,6 +36,168 @@ function recipeHref(src, id) {
   if (src === "custom") return "#/custom/" + id;
   return "#/recipe/" + id;
 }
+
+function isRecipeHref(href) {
+  return /^#\/(recipe|lib|custom)\//.test(href || "") && !/\/edit$/.test(href || "") && href !== "#/custom/new";
+}
+
+function currentRecipeKey(r) {
+  r = r || route();
+  if (r.name === "recipe") return "cur:" + r.id;
+  if (r.name === "lib") return "lib:" + r.id;
+  if (r.name === "custom" && r.id && r.id !== "new" && !r.edit) return "custom:" + r.id;
+  return "";
+}
+
+function isRecipeDetailRoute(r) {
+  r = r || route();
+  return r.name === "recipe" || r.name === "lib" || (r.name === "custom" && r.id && r.id !== "new" && !r.edit);
+}
+
+function canRememberOrigin() {
+  const r = route();
+  if (isRecipeDetailRoute(r) || r.name === "cook" || r.name === "done") return false;
+  return true;
+}
+
+function recipeKeyFromHref(href) {
+  const h = String(href || "");
+  if (h.startsWith("#/recipe/")) return "cur:" + h.slice(9);
+  if (h.startsWith("#/lib/")) return "lib:" + h.slice(6);
+  if (h.startsWith("#/custom/")) return "custom:" + h.slice(9);
+  return "";
+}
+
+function rememberRecipeOrigin(recipeHrefValue) {
+  if (!canRememberOrigin()) return;
+  const recipe = recipeKeyFromHref(recipeHrefValue);
+  if (!recipe) return;
+  const origin = {
+    recipe,
+    hash: location.hash || "#/",
+    scrollY: window.scrollY || window.pageYOffset || 0,
+    deckKey: STATE.deckKey || "",
+    deckIndex: STATE.deckIndex || 0,
+    shuffleStub: STATE.shuffleStub || null,
+    shuffleCount: STATE.shuffleCount || 0,
+    homeFilter: STATE.homeFilter || "daily",
+    libQ: STATE.libQ || "",
+    libCuisine: STATE.libCuisine || "",
+    libType: STATE.libType || "",
+    libTaste: STATE.libTaste || "",
+    libNature: STATE.libNature || "",
+    libMaxKcal: STATE.libMaxKcal || "",
+    libCustomOnly: !!STATE.libCustomOnly,
+    searchQ: STATE.searchQ || ""
+  };
+  STATE.recipeOrigin = origin;
+  try { sessionStorage.setItem("ak-recipe-origin", JSON.stringify(origin)); } catch (e) {}
+}
+
+function readRecipeOrigin() {
+  if (STATE.recipeOrigin) return STATE.recipeOrigin;
+  try {
+    const raw = sessionStorage.getItem("ak-recipe-origin");
+    if (raw) STATE.recipeOrigin = JSON.parse(raw);
+  } catch (e) {}
+  return STATE.recipeOrigin || null;
+}
+
+function retractTarget() {
+  const origin = readRecipeOrigin();
+  const key = currentRecipeKey();
+  if (origin && origin.recipe === key && origin.hash && origin.hash !== (location.hash || "#/")) return origin;
+  return { hash: "#/", scrollY: 0 };
+}
+
+function applyRecipeOrigin(origin) {
+  if (!origin) return;
+  STATE.deckKey = origin.deckKey || STATE.deckKey;
+  STATE.deckIndex = origin.deckIndex || 0;
+  STATE.shuffleStub = origin.shuffleStub || STATE.shuffleStub;
+  STATE.shuffleCount = origin.shuffleCount || STATE.shuffleCount;
+  if (origin.homeFilter) STATE.homeFilter = origin.homeFilter;
+  STATE.libQ = origin.libQ || "";
+  STATE.libCuisine = origin.libCuisine || "";
+  STATE.libType = origin.libType || "";
+  STATE.libTaste = origin.libTaste || "";
+  STATE.libNature = origin.libNature || "";
+  STATE.libMaxKcal = origin.libMaxKcal || "";
+  STATE.libCustomOnly = !!origin.libCustomOnly;
+  STATE.searchQ = origin.searchQ || "";
+  STATE._preserveDeck = !!(origin.hash && origin.hash.indexOf("#/deck/") === 0);
+  STATE._restoreScroll = origin.scrollY || 0;
+  STATE._restoreHash = origin.hash || "#/";
+}
+
+function retractToOrigin() {
+  const origin = retractTarget();
+  applyRecipeOrigin(origin);
+  const next = origin.hash || "#/";
+  if ((location.hash || "#/") === next) render();
+  else location.hash = next;
+}
+
+function restoreOriginScroll() {
+  if (STATE._restoreScroll == null) return;
+  if (STATE._restoreHash && (location.hash || "#/") !== STATE._restoreHash) {
+    STATE._restoreScroll = null;
+    STATE._restoreHash = "";
+    return;
+  }
+  const y = STATE._restoreScroll;
+  requestAnimationFrame(() => window.scrollTo(0, y));
+}
+
+let originCaptureBound = false;
+function bindOriginCapture() {
+  if (originCaptureBound) return;
+  originCaptureBound = true;
+  document.addEventListener("click", ev => {
+    const link = ev.target.closest && ev.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (!isRecipeHref(href)) return;
+    rememberRecipeOrigin(href);
+  }, true);
+}
+
+function wheelDelta(ev) {
+  let dy = ev.deltaY;
+  let dx = ev.deltaX;
+  if (ev.deltaMode === 1) { dy *= 16; dx *= 16; }
+  else if (ev.deltaMode === 2) { dy *= 800; dx *= 800; }
+  return Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+}
+
+function bindWheelGesture(el, onStep) {
+  if (!el || el._wheelBound) return;
+  el._wheelBound = true;
+  let acc = 0;
+  let locked = false;
+  let last = 0;
+  let unlockTimer = 0;
+  const releaseLater = () => {
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(() => { locked = false; acc = 0; }, 200);
+  };
+  el.addEventListener("wheel", ev => {
+    const delta = wheelDelta(ev);
+    if (!delta) return;
+    ev.preventDefault();
+    const now = Date.now();
+    if (now - last > 240) { acc = 0; locked = false; }
+    last = now;
+    if (locked) { releaseLater(); return; }
+    acc += delta;
+    if (Math.abs(acc) < 46) return;
+    const dir = acc > 0 ? 1 : -1;
+    acc = 0;
+    locked = true;
+    onStep(dir);
+    releaseLater();
+  }, { passive: false });
+}
 function cookHref(src, id) { return "#/cook/" + src + "/" + id; }
 function doneHref(src, id) { return "#/done/" + src + "/" + id; }
 
@@ -427,11 +589,15 @@ function renderCarousel(bookKey) {
 
 function renderDeck(bookKey) {
   const items = itemsForBook(bookKey);
-  STATE.deckKey = bookKey;
+  const previousKey = STATE.deckKey;
   STATE.deckItems = items;
   if (!items.length) {
+    STATE.deckKey = bookKey;
     return `<div class="panel"><p><a class="btn" href="#/library">← ${tr("backToLibrary")}</a></p><div class="empty"><img class="empty-fox" src="./img/fox-empty@2x.png" alt=""><p>${tr("emptyLibrary")}</p></div></div>`;
   }
+  if (STATE._preserveDeck) STATE._preserveDeck = false;
+  else if (previousKey !== bookKey) STATE.deckIndex = 0;
+  STATE.deckKey = bookKey;
   if (STATE.deckIndex >= items.length) STATE.deckIndex = 0;
   const book = bookCatalog().find(b => b.key === bookKey);
   return `<section class="deck-page">
@@ -503,10 +669,11 @@ function lowCalToggleHtml(low, chosen, baseServings, src, id) {
     ${on ? lowCalHtml(low, chosen, baseServings) : ""}`;
 }
 
-function detailChromeStart(src, id, backHref) {
+function detailChromeStart(src, id) {
+  const backHref = retractTarget().hash || "#/";
   return `<section class="detail-page">
     <div class="detail-top">
-      <a class="k-iconbtn retract-btn" href="${backHref}" aria-label="${escapeAttr(ui("retract"))}">← ${escapeAttr(ui("retract"))}</a>
+      <a class="k-iconbtn retract-btn" href="${escapeAttr(backHref)}" aria-label="${escapeAttr(ui("retract"))}">← ${escapeAttr(ui("retract"))}</a>
       <span>${escapeAttr(ui("recipeDetail"))}</span>
       <button type="button" class="bookmark-btn" data-bookmark="${escapeAttr(src + ":" + id)}">${isBookmarked(src, id) ? "♥" : "♡"}</button>
     </div>`;
@@ -543,7 +710,7 @@ function renderRecipe(id) {
   const scale = chosen / servingsOf(r);
   const ings = checkableIngredientsHtml(r.ingredients, scale, i => i.note ? txt(i.note) : "", "cur", r.id);
   const steps = (r.steps || []).map((s, i) => `<li><span class="num">${i + 1}</span><div>${txt(s.text)}</div></li>`).join("");
-  return detailChromeStart("cur", r.id, "#/") + `
+  return detailChromeStart("cur", r.id) + `
     <div class="detail-hero">${emblemSvg({ id: r.id, type: r.category, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name) })}</div>
     <div class="detail-body">
       <img class="red-chop" src="./img/shop-chop@2x.png" alt="">
@@ -607,7 +774,7 @@ function renderLibRecipe(id) {
   const loreMark = tcm.extrapolation
     ? `<div class="badge-row"><span class="badge extrap">${tr("extrapolated")}</span></div><p class="extrap-note">${tr("extrapolatedNote")}</p>`
     : `<div class="badge-row"><span class="badge">${tr("loreTag")}</span></div>`;
-  return detailChromeStart("lib", r.id, "#/library") + `
+  return detailChromeStart("lib", r.id) + `
     <div class="detail-hero">${emblemSvg({ id: r.id, type: r.type, cuisine: r.cuisine, nature: natureOf(r), title: txt(r.name) })}</div>
     <div class="detail-body">
       <h1 class="zh-title">${escapeAttr(txt(r.name))}</h1>
@@ -658,7 +825,7 @@ function renderCustomView(rec) {
   const tcm = rec.nature
     ? '<div class="badge-row nature-row">' + natureBadge(r, natureText) + "</div>"
     : '<p class="muted">' + escapeAttr(tr("custom.tcmUnset")) + "</p>";
-  return detailChromeStart("custom", rec.id, "#/library") +
+  return detailChromeStart("custom", rec.id) +
     '<div class="detail-hero">' + emblemSvg({ id: rec.id, type: "main", cuisine: "other", nature: rec.nature || "neutral", title: rec.name }) + "</div>" +
     '<div class="detail-body">' +
     '<h1 class="zh-title">' + escapeAttr(rec.name) + "</h1>" +
@@ -833,6 +1000,8 @@ function drawNewCard() {
 }
 
 function bindViews() {
+  bindOriginCapture();
+  restoreOriginScroll();
   const searchOpen = document.getElementById("searchOpen");
   const overlay = document.getElementById("searchOverlay");
   if (searchOpen && overlay) searchOpen.onclick = () => { overlay.hidden = false; const inp = document.getElementById("globalSearch"); if (inp) inp.focus(); fillSearchHits(); };
@@ -867,8 +1036,12 @@ function bindViews() {
   if (topCard) topCard.onclick = ev => {
     if (ev.target.closest("[data-bookmark]")) return;
     const { src, id } = parseOpenKey(topCard.dataset.open);
-    location.hash = recipeHref(src, id);
+    const href = recipeHref(src, id);
+    rememberRecipeOrigin(href);
+    location.hash = href;
   };
+  const shuffleStage = document.getElementById("shuffleStage");
+  bindWheelGesture(shuffleStage, () => drawNewCard());
 
   document.querySelectorAll("[data-book]").forEach(el => el.onclick = () => {
     location.hash = "#/book/" + encodeURIComponent(el.dataset.book);
@@ -883,6 +1056,10 @@ function bindViews() {
     const idx = Math.max(0, group.findIndex(b => b.key === r.id));
     if (coverPrev) coverPrev.onclick = () => { const n = group[(idx - 1 + group.length) % group.length]; location.hash = "#/book/" + encodeURIComponent(n.key); };
     if (coverNext) coverNext.onclick = () => { const n = group[(idx + 1) % group.length]; location.hash = "#/book/" + encodeURIComponent(n.key); };
+    bindWheelGesture(document.getElementById("coverStage"), dir => {
+      const n = group[(idx + dir + group.length) % group.length];
+      location.hash = "#/book/" + encodeURIComponent(n.key);
+    });
   }
 
   bindDeck();
@@ -929,7 +1106,9 @@ function bindDeck() {
       const card = top();
       if (card && Math.abs(dy) < 8) {
         const { src, id } = parseOpenKey(card.dataset.open);
-        location.hash = recipeHref(src, id);
+        const href = recipeHref(src, id);
+        rememberRecipeOrigin(href);
+        location.hash = href;
         return;
       }
     }
@@ -939,9 +1118,21 @@ function bindDeck() {
   stage.addEventListener("pointermove", ev => onMove(ev.clientY));
   stage.addEventListener("pointerup", onEnd);
   stage.addEventListener("pointercancel", onEnd);
+  bindWheelGesture(stage, dir => {
+    const items = STATE.deckItems || [];
+    if (dir > 0 && STATE.deckIndex < items.length - 1) STATE.deckIndex++;
+    else if (dir < 0 && STATE.deckIndex > 0) STATE.deckIndex--;
+    else return;
+    render();
+  });
 }
 
 function bindDetail() {
+  const retract = document.querySelector(".retract-btn");
+  if (retract) retract.onclick = ev => {
+    ev.preventDefault();
+    retractToOrigin();
+  };
   document.querySelectorAll("[data-serve]").forEach(btn => btn.onclick = () => {
     const key = document.getElementById("servePills") && document.getElementById("servePills").dataset.servingsKey;
     if (!key) return;
@@ -1021,6 +1212,11 @@ function bindCook() {
       const dx = ev.clientX - sx;
       if (dx < -40) next && next.click();
       if (dx > 40) prev && prev.click();
+    });
+  }
+  if (recRoute.name === "cook") {
+    bindWheelGesture(document.querySelector(".cook-page") || stage, dir => {
+      go((STATE.cookIndex || 0) + dir);
     });
   }
   const finishArt = document.getElementById("finishArt");
